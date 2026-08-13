@@ -1,5 +1,5 @@
 /* 每日黃曆 Service Worker — 離線可開啟 */
-const CACHE = "huangli-v26";
+const CACHE = "huangli-v27";
 const ASSETS = [
   "./",
   "./index.html",

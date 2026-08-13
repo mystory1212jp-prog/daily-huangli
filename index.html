@@ -1589,8 +1589,116 @@
       line-height: 1.6;
     }
 
+    /* 置頂：樂透／頭獎日一覽 */
+    .lottery-top {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      margin: 0 0 12px;
+      padding: 12px 14px 12px;
+      border-radius: 16px;
+      border: 2px solid #c48a00;
+      background: linear-gradient(165deg, #fff8d0 0%, #ffe27a 45%, #f5c63a 100%);
+      color: #4a2e00;
+      box-shadow: 0 8px 24px rgba(140, 90, 0, 0.22);
+    }
+    .lottery-top.has-jackpot {
+      animation: jackpot-glow 1.8s ease-in-out infinite;
+    }
+    .lottery-top.quiet {
+      background: linear-gradient(165deg, #f7f1e4 0%, #ece3d0 100%);
+      border-color: rgba(155, 28, 28, 0.28);
+      color: #4a3220;
+      box-shadow: 0 4px 14px rgba(80, 30, 10, 0.08);
+    }
+    .lottery-top .lt-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .lottery-top .lt-title {
+      font-family: "Noto Serif TC", serif;
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.12em;
+    }
+    .lottery-top .lt-sub {
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      opacity: 0.75;
+    }
+    .lottery-top .lt-today {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .lottery-top .lt-person {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(120, 70, 0, 0.15);
+    }
+    .lottery-top .lt-who {
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      font-size: 0.88rem;
+    }
+    .lottery-top .lt-status {
+      font-size: 0.92rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+    .lottery-top .lt-status.jackpot { color: #9b1c1c; }
+    .lottery-top .lt-status.buy { color: #8a5a00; }
+    .lottery-top .lt-status.avoid { color: #6b4a4a; font-weight: 700; }
+    .lottery-top .lt-upcoming {
+      font-size: 0.78rem;
+      line-height: 1.55;
+    }
+    .lottery-top .lt-upcoming .lab {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+    .lottery-top .lt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .lottery-top button.lt-chip {
+      appearance: none;
+      border: 1px solid rgba(120, 70, 0, 0.35);
+      background: #fffdf4;
+      color: #5a3a00;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lottery-top button.lt-chip.jackpot {
+      background: #ffd54a;
+      border-color: #c48a00;
+      color: #4a2e00;
+    }
+    .lottery-top .lt-empty {
+      opacity: 0.8;
+    }
+    .lottery-top .lt-disc {
+      margin-top: 8px;
+      font-size: 0.66rem;
+      opacity: 0.7;
+    }
+
     /* 語言切換 */
-    .lang-bar {
       display: flex;
       justify-content: flex-end;
       margin: 0 0 10px;
@@ -1633,6 +1741,18 @@
 </head>
 <body>
   <div class="wrap">
+    <div class="lottery-top" id="lotteryTop" role="status" aria-live="polite">
+      <div class="lt-head">
+        <div class="lt-title" data-i18n="lotteryTopTitle">樂透／頭獎日</div>
+        <div class="lt-sub" data-i18n="lotteryTopSub">置頂速覽</div>
+      </div>
+      <div class="lt-today" id="lotteryTopToday"></div>
+      <div class="lt-upcoming">
+        <div class="lab" data-i18n="lotteryUpcoming">未來 21 日可買</div>
+        <div class="lt-chips" id="lotteryTopDays"></div>
+      </div>
+      <div class="lt-disc" data-i18n="lotteryDisc">民俗偏財擇日，僅供趣味參考，不能保證中獎。</div>
+    </div>
     <div class="lang-bar">
       <button type="button" class="lang-toggle" id="langToggle" title="切換為日本語">日本語</button>
     </div>
@@ -4720,6 +4840,76 @@
       `;
     }
 
+    function scanLotteryWindow(fromDate, days) {
+      const start = new Date(fromDate);
+      start.setHours(12, 0, 0, 0);
+      const byPerson = PERSONS.map((p) => ({
+        id: p.id,
+        label: p.label,
+        who: p.titleHint || p.label,
+        days: []
+      }));
+      for (let i = 0; i < days; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        const al = computeAlmanac(d);
+        (al.personals || []).forEach((pers) => {
+          const lot = pers.lottery;
+          if (!lot || (lot.tier !== "jackpot" && lot.tier !== "buy")) return;
+          const row = byPerson.find((x) => x.id === pers.person.id);
+          if (!row) return;
+          row.days.push({
+            key: toDateKey(d),
+            md: `${d.getMonth() + 1}/${d.getDate()}`,
+            tier: lot.tier,
+            title: lot.title
+          });
+        });
+      }
+      return byPerson;
+    }
+
+    function renderLotteryTop(date, personals) {
+      const box = document.getElementById("lotteryTop");
+      const todayEl = document.getElementById("lotteryTopToday");
+      const daysEl = document.getElementById("lotteryTopDays");
+      if (!box || !todayEl || !daysEl) return;
+
+      const todayRows = (personals || []).map((p) => {
+        const lot = p.lottery || { tier: "avoid", title: t("lotteryTodayNo") };
+        const label = (p.person && (p.person.titleHint || p.person.label)) || "";
+        const status =
+          lot.tier === "jackpot" ? t("lotteryTodayJackpot")
+            : lot.tier === "buy" ? t("lotteryTodayBuy")
+              : t("lotteryTodayNo");
+        return { label, tier: lot.tier, status };
+      });
+      const anyJackpot = todayRows.some((r) => r.tier === "jackpot");
+      const anyBuy = todayRows.some((r) => r.tier === "buy" || r.tier === "jackpot");
+      box.className = "lottery-top" + (anyJackpot ? " has-jackpot" : anyBuy ? "" : " quiet");
+
+      todayEl.innerHTML = todayRows.map((r) => `
+        <div class="lt-person">
+          <span class="lt-who">${r.label}</span>
+          <span class="lt-status ${r.tier}">${r.status}</span>
+        </div>
+      `).join("");
+
+      const upcoming = scanLotteryWindow(date, 21);
+      const chips = [];
+      upcoming.forEach((row) => {
+        row.days.forEach((d) => {
+          const short = row.label.replace(/\s+/g, "");
+          chips.push(
+            `<button type="button" class="lt-chip ${d.tier}" data-jump="${d.key}" title="${short} ${d.title}">${d.md} ${short.slice(0, 9)}${d.tier === "jackpot" ? " ★頭獎" : ""}</button>`
+          );
+        });
+      });
+      daysEl.innerHTML = chips.length
+        ? chips.join("")
+        : `<span class="lt-empty">${t("lotteryNoneSoon")}</span>`;
+    }
+
     /** 以確定性 JSON + 映射庫覆蓋／強化個人運勢（雙層架構） */
     async function enrichPersonalsWithEngine(date, personals) {
       if (!window.PersonalFortuneEngine || typeof PersonalFortuneEngine.getPersonalFortune !== "function") {
@@ -5031,6 +5221,8 @@
       document.getElementById("personalList").innerHTML =
         data.personals.map(renderPersonCard).join("");
 
+      renderLotteryTop(date, data.personals);
+
       document.getElementById("datePicker").value = toDateKey(date);
     }
 
@@ -5074,6 +5266,20 @@
         render(current);
       }
     });
+
+    const lotteryDaysEl = document.getElementById("lotteryTopDays");
+    if (lotteryDaysEl) {
+      lotteryDaysEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-jump]");
+        if (!btn) return;
+        const key = btn.getAttribute("data-jump");
+        if (!key) return;
+        current = parseDateKey(key);
+        current.setHours(12, 0, 0, 0);
+        render(current);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
 
     /* ========== 語言切換 ========== */
     if (window.I18N) {
