@@ -2900,13 +2900,31 @@
       [1, 5, "小寒"], [1, 20, "大寒"], [2, 4, "立春"], [2, 19, "雨水"],
       [3, 6, "驚蟄"], [3, 21, "春分"], [4, 5, "清明"], [4, 20, "穀雨"],
       [5, 6, "立夏"], [5, 21, "小滿"], [6, 6, "芒種"], [6, 21, "夏至"],
-      [7, 7, "小暑"], [7, 23, "大暑"], [8, 8, "立秋"], [8, 23, "處暑"],
-      [9, 8, "白露"], [9, 23, "秋分"], [10, 8, "寒露"], [10, 23, "霜降"],
+      [7, 7, "小暑"], [7, 23, "大暑"], [8, 7, "立秋"], [8, 23, "處暑"],
+      [9, 7, "白露"], [9, 23, "秋分"], [10, 8, "寒露"], [10, 23, "霜降"],
       [11, 7, "立冬"], [11, 22, "小雪"], [12, 7, "大雪"], [12, 22, "冬至"]
     ];
 
     function getCurrentJieQiName(date) {
       const y = date.getFullYear();
+      const m = date.getMonth() + 1;
+      const d = date.getDate();
+      // 優先精算表（與畫面節氣／月建同一來源）
+      if (window.HuangliEngine && typeof HuangliEngine.currentJieQiName === "function") {
+        const jq = HuangliEngine.currentJieQiName(y, m, d);
+        if (jq) return jq;
+      }
+      const arr = getJieQiTableYear(y);
+      if (arr && arr.length) {
+        let cur = "冬至";
+        const prev = getJieQiTableYear(y - 1);
+        if (prev && prev[23]) cur = prev[23].n;
+        for (const item of arr) {
+          if (m > item.m || (m === item.m && d >= item.d)) cur = item.n;
+        }
+        return cur;
+      }
+      // 後備近似（僅 DB 未載入）
       let cur = "冬至";
       const pts = [];
       for (const yy of [y - 1, y, y + 1]) {
