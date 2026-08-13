@@ -1310,6 +1310,85 @@
       color: var(--gold-light);
     }
 
+    /* ===== 樂透／頭獎日標示 ===== */
+    .lottery-banner {
+      margin: 0 0 12px;
+      padding: 12px 14px 11px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      position: relative;
+    }
+    .lottery-banner .lb-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      margin-bottom: 4px;
+    }
+    .lottery-banner .lb-title {
+      font-family: "Noto Serif TC", serif;
+      font-size: 1.12rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      line-height: 1.35;
+    }
+    .lottery-banner .lb-why {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      opacity: 0.95;
+    }
+    .lottery-banner .lb-disc {
+      margin-top: 7px;
+      font-size: 0.68rem;
+      letter-spacing: 0.02em;
+      opacity: 0.72;
+    }
+    .lottery-banner.jackpot {
+      background: linear-gradient(135deg, #fff4c2 0%, #ffd54a 42%, #f0b429 100%);
+      border-color: #c48a00;
+      color: #4a2e00;
+      box-shadow: 0 0 0 3px rgba(255, 214, 0, 0.35), 0 8px 22px rgba(180, 110, 0, 0.28);
+      animation: jackpot-glow 1.8s ease-in-out infinite;
+    }
+    .lottery-banner.buy {
+      background: linear-gradient(135deg, #fff8e4 0%, #f5e0a8 100%);
+      border-color: #d4a017;
+      color: #5a3d08;
+    }
+    .lottery-banner.avoid {
+      background: linear-gradient(135deg, #f6eee8 0%, #ead8d2 100%);
+      border-color: rgba(155, 28, 28, 0.35);
+      color: #5a2a2a;
+    }
+    .personal-head .lottery-pill {
+      width: 100%;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      padding: 5px 10px;
+      border-radius: 999px;
+      order: 3;
+      flex: 1 0 100%;
+    }
+    .personal-head .lottery-pill.jackpot {
+      background: #ffd54a;
+      color: #4a2e00;
+    }
+    .personal-head .lottery-pill.buy {
+      background: rgba(255, 230, 150, 0.28);
+      color: #ffe9a8;
+      border: 1px solid rgba(255, 213, 74, 0.55);
+    }
+    .personal-head .lottery-pill.avoid {
+      background: rgba(0, 0, 0, 0.18);
+      color: #f0d0d0;
+    }
+    @keyframes jackpot-glow {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(255, 214, 0, 0.28), 0 8px 22px rgba(180, 110, 0, 0.25); }
+      50% { box-shadow: 0 0 0 6px rgba(255, 214, 0, 0.12), 0 10px 28px rgba(180, 110, 0, 0.38); }
+    }
+
     .personal-body { padding: 14px 14px 16px; }
 
     .profile-row {
@@ -3985,6 +4064,154 @@
       return `${hlPart}；${lrPart}；${qmPart}。${qlAdvice}${relTip}${go}，${avoid}；${caiTip}，${colorTip}。`;
     }
 
+    /**
+     * 個人化樂透／頭獎日（民俗偏財擇日，非中獎保證）
+     * 以「橫財、偏財十神、金匱、滿成開、合日、喜用」堆疊；冲害破閉與四絕四離直接否決頭獎。
+     */
+    function computeLotteryDay(ctx) {
+      const {
+        pianCai, shiShen, jianchu, rel, yiji, qinglong, qimen,
+        siJueLi, xiYongHit, jiYongHit, jiShen
+      } = ctx;
+      const reasons = [];
+      const blocks = [];
+      let score = 40 + Math.round((Number(pianCai) || 50) * 0.28);
+
+      if (siJueLi) {
+        blocks.push((window.I18N && I18N.isJa())
+          ? `${siJueLi.label}は気機転換、頭賞向きでない`
+          : `${siJueLi.label}氣機轉換，不宜博頭獎`);
+        score -= 28;
+      }
+      if (["破", "閉", "危"].includes(jianchu)) {
+        blocks.push((window.I18N && I18N.isJa())
+          ? `建除「${jianchu}」は守りの日`
+          : `建除「${jianchu}」宜守不宜博`);
+        score -= 22;
+      }
+      if (rel && (rel.key === "冲" || rel.key === "害" || rel.key === "刑")) {
+        blocks.push((window.I18N && I18N.isJa())
+          ? `本命${rel.key}、波動大`
+          : `本命${rel.key}，橫財波動大`);
+        score -= 18;
+      }
+      if ((yiji.ji || []).some((x) => ["開市", "諸事不宜", "求財"].includes(x))) {
+        blocks.push((window.I18N && I18N.isJa()) ? "黄暦が求財・開市を忌む" : "黃曆忌求財／開市");
+        score -= 12;
+      }
+      if (jiYongHit) {
+        blocks.push((window.I18N && I18N.isJa()) ? "流日が忌神に触れる" : "流日觸忌神");
+        score -= 10;
+      }
+
+      if (shiShen === "偏財") {
+        reasons.push((window.I18N && I18N.isJa()) ? "十神・偏財（横財の象）" : "十神偏財（橫財之象）");
+        score += 22;
+      } else if (shiShen === "正財") {
+        reasons.push((window.I18N && I18N.isJa()) ? "十神・正財" : "十神正財");
+        score += 8;
+      } else if (shiShen === "食神" || shiShen === "傷官") {
+        score += 3;
+      }
+
+      if (["滿", "成", "開"].includes(jianchu)) {
+        reasons.push((window.I18N && I18N.isJa())
+          ? `建除「${jianchu}」は財が集まりやすい`
+          : `建除「${jianchu}」利聚財成交`);
+        score += 14;
+      } else if (jianchu === "收") {
+        reasons.push((window.I18N && I18N.isJa()) ? "建除「收」は収穫の象" : "建除「收」有收成之象");
+        score += 8;
+      }
+
+      if (rel && (rel.key === "合" || rel.key === "三合")) {
+        reasons.push((window.I18N && I18N.isJa()) ? "本命合日、気場が乗る" : "本命合日，氣場相助");
+        score += 12;
+      }
+
+      const qlName = qinglong && qinglong.name;
+      if (["金匱", "天喜", "青龍", "明堂", "玉堂"].includes(qlName)) {
+        reasons.push((window.I18N && I18N.isJa())
+          ? `黄道「${qlName}」`
+          : `黃道值神「${qlName}」`);
+        score += qlName === "金匱" ? 16 : 10;
+      }
+
+      const gods = String(jiShen || "");
+      if (/金匱|天喜|天財|月德|天德/.test(gods)) {
+        reasons.push((window.I18N && I18N.isJa()) ? "吉神に財象" : "吉神見財象");
+        score += 6;
+      }
+
+      if ((yiji.yi || []).some((x) => ["求財", "開市", "交易", "納財"].includes(x))) {
+        reasons.push((window.I18N && I18N.isJa()) ? "黄暦も求財・納財に宜" : "黃曆亦宜求財納財");
+        score += 8;
+      }
+
+      if (qimen && qimen.lucky && /開門|生門/.test(qimen.lucky)) {
+        reasons.push((window.I18N && I18N.isJa()) ? "奇門に開／生門" : "奇門見開／生門");
+        score += 8;
+      }
+
+      if (xiYongHit) {
+        reasons.push((window.I18N && I18N.isJa()) ? "流日が喜用に合う" : "流日合喜用");
+        score += 10;
+      }
+
+      if (pianCai >= 80) {
+        reasons.push((window.I18N && I18N.isJa()) ? `偏財 ${pianCai}点・気旺` : `偏財 ${pianCai} 分偏旺`);
+        score += 8;
+      } else if (pianCai < 48) {
+        blocks.push((window.I18N && I18N.isJa()) ? "偏財が弱い" : "偏財氣弱");
+        score -= 10;
+      }
+
+      score = Math.max(8, Math.min(99, Math.round(score)));
+
+      const hardNo = blocks.length >= 2 || siJueLi || ["破", "閉"].includes(jianchu) || (rel && (rel.key === "冲" || rel.key === "害"));
+      let tier = "avoid";
+      if (!hardNo && score >= 82 && (shiShen === "偏財" || pianCai >= 78) && reasons.length >= 3) {
+        tier = "jackpot";
+      } else if (!hardNo && score >= 64 && reasons.length >= 2) {
+        tier = "buy";
+      } else if (!hardNo && score >= 58 && shiShen === "偏財") {
+        tier = "buy";
+      }
+
+      const isJa = window.I18N && I18N.isJa();
+      const titles = {
+        jackpot: isJa ? "今日は頭賞向き・購入日" : "今日適合拚頭獎",
+        buy: isJa ? "小額なら購入可" : "可小注試手氣",
+        avoid: isJa ? "宝くじは控えめに" : "今日不宜搏頭獎"
+      };
+      const kickers = {
+        jackpot: isJa ? "偏財・頭賞日" : "偏財頭獎日",
+        buy: isJa ? "偏財・気配あり" : "偏財有氣",
+        avoid: isJa ? "横財・守りの日" : "橫財宜守"
+      };
+      const tip = {
+        jackpot: isJa
+          ? "条件が重なった日。一枚に絞り、続けて買い足さない。"
+          : "條件疊加之日。建議只買一注／一組，中了或沒中都見好就收、勿加碼。",
+        buy: isJa
+          ? "気はあるが頭賞確定ではない。少額・予算内のみ。"
+          : "有橫財氣但未達頭獎疊加。小額一注即可，勿加買。",
+        avoid: isJa
+          ? "冲破や忌日。宝くじは改日を。"
+          : "冲破或忌象偏重，樂透改日再買較妥。"
+      };
+
+      return {
+        tier,
+        score,
+        title: titles[tier],
+        kicker: kickers[tier],
+        tip: tip[tier],
+        reasons: reasons.slice(0, 4),
+        blocks: blocks.slice(0, 3)
+      };
+    }
+
     function computePersonalFortune(date, almanacCtx, person) {
       ensurePersonProfile(person);
       const y = date.getFullYear();
@@ -4190,6 +4417,28 @@
 
       const huangji = computePersonHuangji(person, date);
 
+      const dayMaster = (person.baziLocked && person.baziLocked.day)
+        ? person.baziLocked.day[0]
+        : birthDay.gan;
+      const shiShenToday = (window.HuangliEngine && typeof HuangliEngine.shiShen === "function")
+        ? HuangliEngine.shiShen(dayMaster, dayGZ.gan)
+        : "";
+      const lotteryCtx = {
+        person,
+        pianCai,
+        shiShen: shiShenToday,
+        jianchu,
+        rel,
+        yiji,
+        qinglong: almanacCtx.qinglong,
+        qimen,
+        siJueLi: almanacCtx.siJueLi,
+        xiYongHit: person.preferWx.includes(dayWx),
+        jiYongHit: person.avoidWx.includes(dayWx),
+        jiShen: almanacCtx.jishen || ""
+      };
+      const lottery = computeLotteryDay(lotteryCtx);
+
       return {
         person,
         score: total,
@@ -4223,6 +4472,8 @@
         personalActions,
         summary,
         tijiTip,
+        lottery,
+        lotteryCtx,
         huangji,
         chips: [
           `${t("zodiac")} ${person.xiao}`,
@@ -4380,8 +4631,22 @@
               <span class="score">${p.score}</span>
               <span class="level">${p.level}</span>
             </div>
+            ${p.lottery ? `<div class="lottery-pill ${p.lottery.tier}">${p.lottery.kicker}</div>` : ""}
           </div>
           <div class="personal-body">
+            ${p.lottery ? `
+            <div class="lottery-banner ${p.lottery.tier}" role="status">
+              <div class="lb-kicker">${p.lottery.kicker}</div>
+              <div class="lb-title">${p.lottery.title}</div>
+              <div class="lb-why">${
+                p.lottery.tier === "avoid"
+                  ? (p.lottery.blocks || []).join(" · ")
+                  : (p.lottery.reasons || []).join(" · ")
+              }</div>
+              <div class="lb-why">${p.lottery.tip}</div>
+              <div class="lb-disc">${t("lotteryDisc")}</div>
+            </div>
+            ` : ""}
             <div class="profile-row">${p.chips.map(c => {
               const isDet = typeof c === "string" && detKeys.some((k) => c.startsWith(k));
               return `<span class="chip${isDet ? " det" : ""}">${c}</span>`;
@@ -4572,7 +4837,20 @@
               tcm
             },
             engineSource: eng.source || "lunar_python+mapping-db",
-            llmPayload: eng.llmPayload || null
+            llmPayload: eng.llmPayload || null,
+            lottery: computeLotteryDay({
+              ...(base.lotteryCtx || {}),
+              person: base.person,
+              pianCai: (aspects.find((a) => a.name === t("aspectSide")) || {}).score || (base.lotteryCtx && base.lotteryCtx.pianCai) || 50,
+              shiShen: eng.shiShen || (base.lotteryCtx && base.lotteryCtx.shiShen) || "",
+              jianchu: eng.zhiXing || (base.lotteryCtx && base.lotteryCtx.jianchu),
+              rel: relation || (base.lotteryCtx && base.lotteryCtx.rel),
+              qinglong: (eng.tianShen ? { name: eng.tianShen } : null) || (base.lotteryCtx && base.lotteryCtx.qinglong),
+              siJueLi: detP.siJueLi || (base.lotteryCtx && base.lotteryCtx.siJueLi) || null,
+              xiYongHit: detP.xiYongHit != null ? !!detP.xiYongHit : !!(base.lotteryCtx && base.lotteryCtx.xiYongHit),
+              jiYongHit: detP.jiYongHit != null ? !!detP.jiYongHit : !!(base.lotteryCtx && base.lotteryCtx.jiYongHit),
+              jiShen: (eng.jiShen && eng.jiShen.join(" ")) || (base.lotteryCtx && base.lotteryCtx.jiShen) || ""
+            })
           });
         } catch (err) {
           console.warn("PersonalFortuneEngine enrich fail", base.person && base.person.id, err);
