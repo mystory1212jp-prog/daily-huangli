@@ -1661,11 +1661,37 @@
     .lottery-top .lt-upcoming {
       font-size: 0.78rem;
       line-height: 1.55;
+      margin-top: 2px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.32);
+      border: 1px solid rgba(120, 70, 0, 0.14);
+      overflow: hidden;
     }
-    .lottery-top .lt-upcoming .lab {
+    .lottery-top .lt-upcoming > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
       font-weight: 800;
-      letter-spacing: 0.08em;
-      margin-bottom: 4px;
+      letter-spacing: 0.06em;
+      user-select: none;
+    }
+    .lottery-top .lt-upcoming > summary::-webkit-details-marker { display: none; }
+    .lottery-top .lt-upcoming > summary::after {
+      content: "▾";
+      flex-shrink: 0;
+      font-weight: 700;
+      opacity: 0.75;
+      transition: transform 0.2s;
+    }
+    .lottery-top .lt-upcoming:not([open]) > summary::after {
+      transform: rotate(-90deg);
+    }
+    .lottery-top .lt-upcoming .lt-panel {
+      padding: 0 10px 10px;
     }
     .lottery-top .lt-chips {
       display: flex;
@@ -1678,11 +1704,12 @@
       background: #fffdf4;
       color: #5a3a00;
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 7px 11px;
       font: inherit;
       font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
+      min-height: 36px;
     }
     .lottery-top button.lt-chip.jackpot {
       background: #ffd54a;
@@ -1691,14 +1718,18 @@
     }
     .lottery-top .lt-empty {
       opacity: 0.8;
+      display: block;
+      padding: 2px 2px 4px;
     }
     .lottery-top .lt-disc {
       margin-top: 8px;
       font-size: 0.66rem;
+      line-height: 1.45;
       opacity: 0.7;
     }
 
     /* 語言切換 */
+    .lang-bar {
       display: flex;
       justify-content: flex-end;
       margin: 0 0 10px;
@@ -1736,6 +1767,42 @@
       .banner .solar { font-size: 1.35rem; }
       .meta-grid { gap: 8px; }
       .yi-ji { gap: 8px; }
+      .lottery-top {
+        margin-left: -4px;
+        margin-right: -4px;
+        padding: 10px 10px 10px;
+        border-radius: 14px;
+        top: env(safe-area-inset-top, 0px);
+      }
+      .lottery-top .lt-head { margin-bottom: 6px; }
+      .lottery-top .lt-title { font-size: 0.95rem; letter-spacing: 0.08em; }
+      .lottery-top .lt-person {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        padding: 8px 9px;
+        gap: 4px 8px;
+      }
+      .lottery-top .lt-who {
+        font-size: 0.8rem;
+        letter-spacing: 0.03em;
+        max-width: 100%;
+        line-height: 1.35;
+      }
+      .lottery-top .lt-status {
+        font-size: 0.86rem;
+        margin-left: auto;
+      }
+      .lottery-top .lt-upcoming > summary {
+        min-height: 42px;
+        font-size: 0.82rem;
+      }
+      .lottery-top button.lt-chip {
+        font-size: 0.72rem;
+        padding: 7px 10px;
+      }
+      .lottery-top .lt-disc { font-size: 0.62rem; }
+      .personal-head .who { font-size: 0.95rem; letter-spacing: 0.08em; }
+      .lottery-banner .lb-title { font-size: 1rem; }
     }
   </style>
 </head>
@@ -1747,10 +1814,12 @@
         <div class="lt-sub" data-i18n="lotteryTopSub">置頂速覽</div>
       </div>
       <div class="lt-today" id="lotteryTopToday"></div>
-      <div class="lt-upcoming">
-        <div class="lab" data-i18n="lotteryUpcoming">未來 21 日可買</div>
-        <div class="lt-chips" id="lotteryTopDays"></div>
-      </div>
+      <details class="lt-upcoming" id="lotteryUpcomingFold">
+        <summary id="lotteryUpcomingSummary" data-i18n="lotteryUpcoming">未來 21 日可買</summary>
+        <div class="lt-panel">
+          <div class="lt-chips" id="lotteryTopDays"></div>
+        </div>
+      </details>
       <div class="lt-disc" data-i18n="lotteryDisc">民俗偏財擇日，僅供趣味參考，不能保證中獎。</div>
     </div>
     <div class="lang-bar">
@@ -4908,6 +4977,13 @@
       daysEl.innerHTML = chips.length
         ? chips.join("")
         : `<span class="lt-empty">${t("lotteryNoneSoon")}</span>`;
+      const sum = document.getElementById("lotteryUpcomingSummary");
+      if (sum) {
+        const n = chips.length;
+        sum.textContent = n
+          ? `${t("lotteryUpcoming")}（${n}）`
+          : t("lotteryUpcoming");
+      }
     }
 
     /** 以確定性 JSON + 映射庫覆蓋／強化個人運勢（雙層架構） */
