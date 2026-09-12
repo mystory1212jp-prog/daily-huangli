@@ -1611,12 +1611,32 @@
       color: #4a3220;
       box-shadow: 0 4px 14px rgba(80, 30, 10, 0.08);
     }
-    .lottery-top .lt-head {
+    .lottery-top > summary.lt-head {
+      list-style: none;
+      cursor: pointer;
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 0;
+      min-height: 36px;
+      user-select: none;
+    }
+    .lottery-top[open] > summary.lt-head { margin-bottom: 8px; }
+    .lottery-top > summary.lt-head::-webkit-details-marker { display: none; }
+    .lottery-top > summary.lt-head::after {
+      content: "▾";
+      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 0.9rem;
+      opacity: 0.75;
+      transition: transform 0.2s;
+    }
+    .lottery-top:not([open]) > summary.lt-head::after {
+      transform: rotate(-90deg);
+    }
+    .lottery-top:not([open]) {
+      padding-bottom: 10px;
     }
     .lottery-top .lt-title {
       font-family: "Noto Serif TC", serif;
@@ -1624,11 +1644,33 @@
       font-size: 1.05rem;
       letter-spacing: 0.12em;
     }
+    .lottery-top .lt-head-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      min-width: 0;
+    }
     .lottery-top .lt-sub {
       font-size: 0.72rem;
       letter-spacing: 0.06em;
       opacity: 0.75;
     }
+    .lottery-top .lt-peek {
+      display: none;
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: min(46vw, 220px);
+    }
+    .lottery-top:not([open]) .lt-peek { display: inline; }
+    .lottery-top:not([open]) .lt-sub { display: none; }
+    .lottery-top .lt-peek.jackpot { color: #9b1c1c; }
+    .lottery-top .lt-peek.buy { color: #8a5a00; }
+    .lottery-top .lt-peek.avoid { color: #6b4a4a; font-weight: 700; }
     .lottery-top .lt-today {
       display: flex;
       flex-direction: column;
@@ -1774,8 +1816,10 @@
         border-radius: 14px;
         top: env(safe-area-inset-top, 0px);
       }
-      .lottery-top .lt-head { margin-bottom: 6px; }
+      .lottery-top > summary.lt-head { min-height: 42px; }
+      .lottery-top[open] > summary.lt-head { margin-bottom: 6px; }
       .lottery-top .lt-title { font-size: 0.95rem; letter-spacing: 0.08em; }
+      .lottery-top .lt-peek { font-size: 0.78rem; max-width: 42vw; }
       .lottery-top .lt-person {
         flex-wrap: wrap;
         align-items: flex-start;
@@ -1808,20 +1852,35 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="lottery-top" id="lotteryTop" role="status" aria-live="polite">
-      <div class="lt-head">
-        <div class="lt-title" data-i18n="lotteryTopTitle">樂透／頭獎日</div>
-        <div class="lt-sub" data-i18n="lotteryTopSub">置頂速覽</div>
+    <details class="lottery-top" id="lotteryTop" open>
+      <summary class="lt-head">
+        <span class="lt-title" data-i18n="lotteryTopTitle">樂透／頭獎日</span>
+        <span class="lt-head-meta">
+          <span class="lt-peek" id="lotteryTopPeek"></span>
+          <span class="lt-sub" data-i18n="lotteryTopSub">置頂速覽</span>
+        </span>
+      </summary>
+      <div class="lt-body" role="status" aria-live="polite">
+        <div class="lt-today" id="lotteryTopToday"></div>
+        <details class="lt-upcoming" id="lotteryUpcomingFold">
+          <summary id="lotteryUpcomingSummary" data-i18n="lotteryUpcoming">未來 21 日可買</summary>
+          <div class="lt-panel">
+            <div class="lt-chips" id="lotteryTopDays"></div>
+          </div>
+        </details>
+        <div class="lt-disc" data-i18n="lotteryDisc">民俗偏財擇日，僅供趣味參考，不能保證中獎。</div>
       </div>
-      <div class="lt-today" id="lotteryTopToday"></div>
-      <details class="lt-upcoming" id="lotteryUpcomingFold">
-        <summary id="lotteryUpcomingSummary" data-i18n="lotteryUpcoming">未來 21 日可買</summary>
-        <div class="lt-panel">
-          <div class="lt-chips" id="lotteryTopDays"></div>
-        </div>
-      </details>
-      <div class="lt-disc" data-i18n="lotteryDisc">民俗偏財擇日，僅供趣味參考，不能保證中獎。</div>
-    </div>
+    </details>
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("huangli-lottery-top-open") === "0") {
+            var el = document.getElementById("lotteryTop");
+            if (el) el.open = false;
+          }
+        } catch (e) {}
+      })();
+    </script>
     <div class="lang-bar">
       <button type="button" class="lang-toggle" id="langToggle" title="切換為日本語">日本語</button>
     </div>
@@ -4957,6 +5016,16 @@
       const anyBuy = todayRows.some((r) => r.tier === "buy" || r.tier === "jackpot");
       box.className = "lottery-top" + (anyJackpot ? " has-jackpot" : anyBuy ? "" : " quiet");
 
+      const peek = document.getElementById("lotteryTopPeek");
+      if (peek) {
+        const peekTier = anyJackpot ? "jackpot" : anyBuy ? "buy" : "avoid";
+        peek.className = "lt-peek " + peekTier;
+        peek.textContent =
+          peekTier === "jackpot" ? t("lotteryTodayJackpot")
+            : peekTier === "buy" ? t("lotteryTodayBuy")
+              : t("lotteryTodayNo");
+      }
+
       todayEl.innerHTML = todayRows.map((r) => `
         <div class="lt-person">
           <span class="lt-who">${r.label}</span>
@@ -5354,6 +5423,15 @@
         current.setHours(12, 0, 0, 0);
         render(current);
         window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    const lotteryTopEl = document.getElementById("lotteryTop");
+    if (lotteryTopEl) {
+      lotteryTopEl.addEventListener("toggle", () => {
+        try {
+          localStorage.setItem("huangli-lottery-top-open", lotteryTopEl.open ? "1" : "0");
+        } catch (e) {}
       });
     }
 
