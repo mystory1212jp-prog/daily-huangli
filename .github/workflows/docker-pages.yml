@@ -22,9 +22,6 @@ on:
         description: "在 Docker 內完整重建節氣／運勢資料後再部署"
         type: boolean
         default: false
-  # 可選：每月自動檢驗（不強制重建）
-  schedule:
-    - cron: "0 3 1 * *"
 
 concurrency:
   group: pages-${{ github.workflow }}-${{ github.ref }}
