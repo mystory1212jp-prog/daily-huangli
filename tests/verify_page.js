@@ -62,6 +62,7 @@ function loadPage() {
     const facts = JSON.parse(read(`data/daily-facts-${y}.json`));
     const cards = {};
     const seen = new Set();
+    const guaDays = new Set();
     for (const [key, { fact }] of Object.entries(facts)) {
       const [yy, m, d] = key.split("-").map(Number);
       const date = new Date(yy, m - 1, d, 12);
@@ -74,6 +75,9 @@ function loadPage() {
       eq(key, "建除", a.jianchu, fact.zhiXing);
       eq(key, "值神", a.qinglong.name, fact.tianShen);
       eq(key, "納音", a.nayin, fact.naYin);
+      eq(key, "煞方", a.chongsha.slice(-1), fact.sha);
+      eq(key, "個人值卦", a.personals.every((p) => p.gua.month.text && p.gua.year.text), true);
+      guaDays.add(`${a.dayGua.name}${a.dayGua.title}`);
       eq(key, "節氣", page.getJieQi(date).name, fact.prevJieQi);
       eq(key, "四絕四離", a.siJueLi?.jieqi, fact.siJueLi?.jieqi);
       const day = await page.computeDay(date);
@@ -89,9 +93,9 @@ function loadPage() {
       const all = ["yy", "y1", "sp", "j1", "jj"].flatMap((k) => fact.xj[k]);
       eq(key, "宜忌不重複", new Set(all).size, all.length);
       const strings = [];
-      JSON.stringify([day.dailyAnalysis, ctx.Daily.yangsheng(fact), day.personals], (k, v) => {
+      JSON.stringify([day.dailyAnalysis, ctx.Daily.yangsheng(fact), day.personals, day.dayGua, day.chongsha, day.pengzuAdvice], (k, v) => {
         if (typeof v === "string") strings.push(v);
-        return k === "person" || k === "huangji" ? undefined : v;
+        return k === "person" ? undefined : v;
       });
       const text = strings.join("\n");
       const bad = text.match(/undefined|NaN|null|\[object/);
@@ -100,6 +104,8 @@ function loadPage() {
       count++;
     }
     const days = Object.keys(facts).length;
+    // 一日一爻，一年走完先天圓圖六十卦三百六十爻（短於十五日的節氣會略過末爻）
+    eq(y, "值日爻走滿一圈", guaDays.size >= 350, true);
     // 同一年內，兩人整段建議完全相同的日子應低於 2%
     eq(y, "建議內容不重複", seen.size / days > 0.98 ? "是" : `${seen.size}／${days}`, "是");
     for (const row of await page.scanLotteryWindow(new Date(y, 0, 1, 12), days)) {
@@ -154,6 +160,30 @@ function loadPage() {
   for (const [key, dun] of [["2026-06-20", true], ["2026-06-21", false], ["2026-12-21", false], ["2026-12-22", true]]) {
     const [y, m, d] = key.split("-").map(Number);
     eq(key, "日家陽遁", (await page.computeDay(new Date(y, m - 1, d, 12))).qimen.dunLabel.startsWith("陽"), dun);
+  }
+
+  // 值卦：河洛理數書中例題與皇極值年卦
+  const { Yijing } = ctx;
+  const hl = JSON.parse(read("tests/fixtures/heluo.json"));
+  const same = (what, got, want) => eq("值卦", what, JSON.stringify(got), JSON.stringify(want));
+  const born = Yijing.natal(hl.natal);
+  same("天地數與先天卦", [born.tian, born.di, born.gua], [hl.natal.tian, hl.natal.di, hl.natal.gua]);
+  const post = Yijing.postnatal(hl.post.gua, hl.post.line);
+  same("後天卦", [post.gua, post.line], [hl.post.postGua, hl.post.postLine]);
+  same("大運歲數", Yijing.runs({ ...hl.runs, post }).map((r) => r.from), hl.runs.ages);
+  for (const [gua, hours, want] of hl.yuanTang) same(`元堂 ${gua}`, [...hours].map((h) => Yijing.yuanTang(gua, h, true)), want);
+  for (const r of hl.runYears) {
+    const run = { gua: r.gua, line: r.line, yang: r.gua[r.line - 1] === "1" };
+    same(`流年第${r.line}爻`, r.seq.map((_, i) => Yijing.runYear(run, i, r.yangYear).gua), r.seq);
+  }
+  same("流月", hl.months.seq.map((_, i) => Yijing.flowMonth(hl.months, i + 1).gua), hl.months.seq);
+  for (const [year, name] of Object.entries(hl.years)) same(`${year} 年卦`, Yijing.yearGua(+year), name);
+  for (const [gua, [name, lines]] of Object.entries(Yijing.GUA)) {
+    lines.forEach(([title], i) => same(`${name} ${title}`, title.includes("九"), gua[i] === "1"));
+  }
+  for (const [key, want] of [["2026-06-21", "天風姤初六"], ["2026-12-22", "地雷復初九"]]) {
+    const g = (await page.computeDay(new Date(`${key}T12:00:00`))).dayGua;
+    eq(key, "二至起卦", g.name + g.title, want);
   }
 
   const hourOf = async (key, id) =>

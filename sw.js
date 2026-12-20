@@ -1,6 +1,6 @@
 /* 每日黃曆 Service Worker — 離線可開啟 */
 // VERSION 由 scripts/stamp_sw.py 依內容雜湊寫入，勿手改
-const VERSION = "b7c354336727";
+const VERSION = "f8e660bc3f84";
 const CACHE = `huangli-${VERSION}`;
 const year = new Date().getFullYear();
 const ASSETS = [
@@ -15,6 +15,7 @@ const ASSETS = [
   "./lib/analysis-engine.js",
   "./lib/personal-system.js",
   "./lib/shushu.js",
+  "./lib/yijing.js",
   "./lib/daily.js",
   "./lib/jieqi-yangsheng.js"
 ];

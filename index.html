@@ -74,11 +74,11 @@
       font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
       color: var(--ink);
       background: transparent;
-      padding: 24px 16px 56px;
-      padding-top: max(24px, env(safe-area-inset-top));
-      padding-bottom: max(64px, env(safe-area-inset-bottom) + 24px);
-      padding-left: max(16px, env(safe-area-inset-left));
-      padding-right: max(16px, env(safe-area-inset-right));
+      padding: 12px 14px 32px;
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-bottom: max(32px, env(safe-area-inset-bottom) + 12px);
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -140,41 +140,33 @@
     }
 
     header.app-header {
-      text-align: center;
-      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
     header.app-header .seal {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 52px;
-      height: 52px;
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
       border: 2px solid var(--gold);
       border-radius: 8px;
       color: var(--red);
       font-family: "Noto Serif TC", serif;
       font-weight: 900;
-      font-size: 22px;
-      letter-spacing: 0.05em;
+      font-size: 17px;
       background: linear-gradient(145deg, #fff8e8, var(--gold-pale));
-      box-shadow: inset 0 0 0 3px rgba(155, 28, 28, 0.08), 0 4px 12px rgba(155, 28, 28, 0.12);
-      margin-bottom: 10px;
     }
 
     header.app-header h1 {
+      flex: 1;
       font-family: "Noto Serif TC", serif;
-      font-size: 1.75rem;
+      font-size: 1.3rem;
       font-weight: 700;
       color: var(--red-deep);
-      letter-spacing: 0.2em;
-    }
-
-    header.app-header p {
-      margin-top: 4px;
-      color: var(--muted);
-      font-size: 0.9rem;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
     }
 
     .date-nav {
@@ -251,7 +243,7 @@
     .banner {
       background: linear-gradient(135deg, var(--red-deep) 0%, var(--red) 50%, #b42828 100%);
       color: var(--gold-pale);
-      padding: 22px 20px 20px;
+      padding: 12px 14px 16px;
       text-align: center;
       position: relative;
     }
@@ -398,31 +390,8 @@
       font-size: 0.85rem;
       letter-spacing: 0.08em;
     }
-    .chip.ls-ji {
-      background: rgba(255, 236, 170, 0.28);
-      border-color: rgba(232, 212, 139, 0.85);
-      color: #ffe9a8;
-    }
-    .chip.ls-xiong {
-      background: rgba(0, 0, 0, 0.22);
-      border-color: rgba(240, 200, 200, 0.35);
-      color: #f0d0d0;
-    }
-    .chip.ls-mid {
-      background: rgba(255, 255, 255, 0.08);
-    }
-    .relation-box .rel-plain {
-      margin-top: 6px;
-      font-family: "Noto Sans TC", sans-serif;
-      font-size: 0.78rem;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
     .body {
-      padding: 20px 18px 22px;
+      padding: 14px 14px 16px;
       position: relative;
       z-index: 2;
     }
@@ -784,20 +753,6 @@
       padding: 8px 10px;
     }
 
-    .da-step .n {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: linear-gradient(180deg, #3d8a5a, #1f6b3a);
-      color: #fff;
-      font-size: 0.85rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: "Noto Serif TC", serif;
-    }
-
     .da-step .t {
       font-size: 0.78rem;
       color: var(--muted);
@@ -837,117 +792,6 @@
     }
 
     .da-actions ol li { margin-bottom: 2px; }
-
-    .da-actions .da-foot {
-      margin-top: 8px;
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-align: center;
-      letter-spacing: 0.04em;
-    }
-
-    /* 皇極數讖言 */
-    .huangji-box {
-      margin-bottom: 12px;
-      border-radius: 12px;
-      padding: 12px;
-      background: linear-gradient(160deg, #f4f0ff 0%, #fff8f0 100%);
-      border: 1px solid rgba(90, 60, 140, 0.22);
-    }
-
-    .huangji-box h4 {
-      font-family: "Noto Serif TC", serif;
-      font-size: 0.92rem;
-      letter-spacing: 0.15em;
-      color: #4a2d7a;
-      margin: 0 0 8px;
-      text-align: center;
-    }
-
-    .huangji-meta {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 8px;
-      font-size: 0.78rem;
-      line-height: 1.45;
-    }
-
-    .huangji-meta .hm {
-      background: rgba(255, 255, 255, 0.7);
-      border-radius: 8px;
-      padding: 6px 8px;
-      border: 1px solid rgba(90, 60, 140, 0.12);
-    }
-
-    .huangji-meta .hm .k {
-      color: var(--muted);
-      letter-spacing: 0.08em;
-      display: block;
-      font-size: 0.7rem;
-      margin-bottom: 2px;
-    }
-
-    .huangji-meta .hm .v {
-      font-family: "Noto Serif TC", serif;
-      font-weight: 700;
-      color: #3d2466;
-      letter-spacing: 0.04em;
-    }
-
-    .huangji-chen {
-      background: rgba(255, 255, 255, 0.85);
-      border-left: 3px solid #6b4a9e;
-      border-radius: 0 8px 8px 0;
-      padding: 10px 12px;
-      font-family: "Noto Serif TC", serif;
-      font-size: 0.92rem;
-      line-height: 1.7;
-      color: var(--ink);
-      letter-spacing: 0.04em;
-    }
-
-    .huangji-chen .hc-label {
-      display: block;
-      font-family: "Noto Sans TC", sans-serif;
-      font-size: 0.72rem;
-      color: #6b4a9e;
-      letter-spacing: 0.12em;
-      margin-bottom: 4px;
-      font-weight: 700;
-    }
-
-    .huangji-chen .hc-gua {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-      letter-spacing: 0.06em;
-    }
-
-    .huangji-chen .hc-wen {
-      margin-bottom: 8px;
-    }
-
-    .huangji-chen .hc-bai {
-      margin-top: 6px;
-      padding-top: 8px;
-      border-top: 1px dashed rgba(90, 60, 140, 0.25);
-      font-family: "Noto Sans TC", sans-serif;
-      font-size: 0.88rem;
-      font-weight: 500;
-      line-height: 1.65;
-      color: #3d2466;
-      letter-spacing: 0.02em;
-    }
-
-    .huangji-chen .hc-bai-label {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #6b4a9e;
-      letter-spacing: 0.12em;
-      margin-bottom: 4px;
-    }
 
     .liuren-box {
       grid-column: 1 / -1;
@@ -995,36 +839,6 @@
 
     .liuren-grid .row.span2 { grid-column: 1 / -1; }
 
-    .liuren-ke {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin: 8px 0 10px;
-    }
-
-    .liuren-ke .ke {
-      background: rgba(255, 255, 255, 0.75);
-      border: 1px solid rgba(201, 162, 39, 0.25);
-      border-radius: 8px;
-      padding: 6px 4px;
-      text-align: center;
-    }
-
-    .liuren-ke .ke .kn {
-      font-size: 0.68rem;
-      color: var(--muted);
-      letter-spacing: 0.06em;
-      margin-bottom: 3px;
-    }
-
-    .liuren-ke .ke .kv {
-      font-family: "Noto Serif TC", serif;
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--ink);
-      letter-spacing: 0.04em;
-    }
-
     .liuren-chuan {
       display: flex;
       justify-content: space-between;
@@ -1061,15 +875,6 @@
       color: var(--ink);
       margin-top: 2px;
       opacity: 0.85;
-    }
-
-    .liuren-note {
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-align: center;
-      letter-spacing: 0.04em;
-      line-height: 1.5;
-      margin-top: 4px;
     }
 
     .qimen-box {
@@ -1205,7 +1010,7 @@
 
     .quote {
       margin-top: 4px;
-      padding: 14px 16px;
+      padding: 8px 12px;
       background: linear-gradient(135deg, rgba(201, 162, 39, 0.12), rgba(155, 28, 28, 0.06));
       border-left: 3px solid var(--gold);
       border-radius: 0 12px 12px 0;
@@ -1216,40 +1021,20 @@
       letter-spacing: 0.04em;
     }
 
-    .quote .q-label {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--muted);
-      letter-spacing: 0.15em;
-      margin-bottom: 4px;
-      font-family: "Noto Sans TC", sans-serif;
-    }
-
-    .quote .pengzu-classic {
-      display: block;
-      margin-bottom: 10px;
-    }
+    .quote .pengzu-classic { display: block; }
 
     .quote .pengzu-advice {
       display: block;
-      margin-top: 8px;
-      padding-top: 10px;
-      border-top: 1px dashed rgba(201, 162, 39, 0.4);
       font-family: "Noto Sans TC", sans-serif;
       font-size: 0.88rem;
-      line-height: 1.65;
-      color: var(--ink);
-      letter-spacing: 0.02em;
+      color: var(--muted);
     }
 
-    .quote .pengzu-advice .pa-label {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--red-deep);
-      letter-spacing: 0.12em;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
+    /* 皇極值日、個人流月卦 */
+    .gua-head { font-size: 0.8rem; color: var(--muted); }
+    .gua-head b { color: var(--red-deep); }
+    .gua-plain, .gua-year { font-family: "Noto Sans TC", sans-serif; font-size: 0.88rem; }
+    .gua-year { margin-top: 4px; color: var(--muted); font-size: 0.8rem; }
 
     /* ===== 個人運勢 ===== */
     .personal-list {
@@ -1329,35 +1114,23 @@
     /* ===== 樂透／頭獎日標示 ===== */
     .lottery-banner {
       margin: 0 0 12px;
-      padding: 12px 14px 11px;
+      padding: 8px 12px;
       border-radius: 12px;
       border: 2px solid transparent;
       position: relative;
     }
-    .lottery-banner .lb-kicker {
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.18em;
-      margin-bottom: 4px;
-    }
     .lottery-banner .lb-title {
       font-family: "Noto Serif TC", serif;
-      font-size: 1.12rem;
+      font-size: 1rem;
       font-weight: 900;
       letter-spacing: 0.1em;
       line-height: 1.35;
     }
     .lottery-banner .lb-why {
-      margin-top: 6px;
+      margin-top: 2px;
       font-size: 0.82rem;
       line-height: 1.55;
       opacity: 0.95;
-    }
-    .lottery-banner .lb-disc {
-      margin-top: 7px;
-      font-size: 0.68rem;
-      letter-spacing: 0.02em;
-      opacity: 0.72;
     }
     .lottery-banner.jackpot {
       background: linear-gradient(135deg, #fff4c2 0%, #ffd54a 42%, #f0b429 100%);
@@ -1376,155 +1149,14 @@
       border-color: rgba(155, 28, 28, 0.35);
       color: #5a2a2a;
     }
-    .personal-head .lottery-pill {
-      width: 100%;
-      text-align: center;
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      padding: 5px 10px;
-      border-radius: 999px;
-      order: 3;
-      flex: 1 0 100%;
-    }
-    .personal-head .lottery-pill.jackpot {
-      background: #ffd54a;
-      color: #4a2e00;
-    }
-    .personal-head .lottery-pill.buy {
-      background: rgba(255, 230, 150, 0.28);
-      color: #ffe9a8;
-      border: 1px solid rgba(255, 213, 74, 0.55);
-    }
-    .personal-head .lottery-pill.avoid {
-      background: rgba(0, 0, 0, 0.18);
-      color: #f0d0d0;
-    }
-    @keyframes jackpot-glow {
-      0%, 100% { box-shadow: 0 0 0 3px rgba(255, 214, 0, 0.28), 0 8px 22px rgba(180, 110, 0, 0.25); }
-      50% { box-shadow: 0 0 0 6px rgba(255, 214, 0, 0.12), 0 10px 28px rgba(180, 110, 0, 0.38); }
-    }
-
     .personal-body { padding: 14px 14px 16px; }
 
-    .profile-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
+    .theme-line { margin-bottom: 10px; font-size: 0.88rem; line-height: 1.6; color: var(--muted); }
 
-    .profile-row .chip {
-      background: rgba(201, 162, 39, 0.12);
-      border-color: rgba(201, 162, 39, 0.35);
-      color: var(--red-deep);
-      font-size: 0.78rem;
-    }
-
-    .profile-row .chip.det {
-      background: rgba(31, 107, 58, 0.1);
-      border-color: rgba(31, 107, 58, 0.35);
-      color: #1a4d2e;
-    }
-
-    .det-meta {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-      font-size: 0.8rem;
-    }
-    .det-meta .dm {
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(155, 28, 28, 0.04);
-      border: 1px solid rgba(155, 28, 28, 0.1);
-    }
-    .det-meta .dm .k {
-      display: block;
-      font-size: 0.7rem;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 2px;
-    }
-    .det-meta .dm .v {
-      font-family: "Noto Serif TC", serif;
-      color: var(--ink);
-      font-weight: 600;
-    }
-    .det-meta .dm.full { grid-column: 1 / -1; }
-    .source-tag {
-      margin-top: 10px;
-      font-size: 0.68rem;
-      color: var(--muted);
-      letter-spacing: 0.04em;
-      opacity: 0.85;
-    }
-
-    .relation-box {
-      text-align: center;
-      padding: 10px 12px;
-      margin-bottom: 14px;
-      border-radius: 10px;
-      background: rgba(155, 28, 28, 0.05);
-      border: 1px dashed rgba(155, 28, 28, 0.2);
-      font-family: "Noto Serif TC", serif;
-      font-size: 0.95rem;
-      letter-spacing: 0.08em;
-      color: var(--red-deep);
-      line-height: 1.5;
-    }
-
-    .stars {
-      color: var(--gold);
-      letter-spacing: 0.08em;
-      font-size: 0.9rem;
-    }
-
-    .aspect-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .aspect {
-      background: #fff;
-      border: 1px solid rgba(201, 162, 39, 0.25);
-      border-radius: 10px;
-      padding: 10px 10px 8px;
-    }
-
-    .aspect .a-name {
-      font-size: 0.75rem;
-      color: var(--muted);
-      letter-spacing: 0.12em;
-      margin-bottom: 4px;
-    }
-
-    .aspect .a-bar {
-      height: 6px;
-      border-radius: 999px;
-      background: #eee5d4;
-      overflow: hidden;
-      margin: 6px 0 4px;
-    }
-
-    .aspect .a-bar > i {
-      display: block;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--gold), var(--red-soft));
-    }
-
-    .aspect .a-score {
-      font-family: "Noto Serif TC", serif;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .aspect .a-stars { font-size: 0.75rem; color: var(--gold); }
+    .aspect { display: grid; grid-template-columns: 3em 1fr 2em; align-items: center; gap: 8px; padding: 3px 0; font-size: 0.88rem; }
+    .aspect .a-bar { height: 6px; border-radius: 99px; background: rgba(120, 70, 0, 0.12); overflow: hidden; }
+    .aspect .a-bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--red-soft)); }
+    .aspect .a-score { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 
     .advice-block {
       margin-bottom: 12px;
@@ -1588,24 +1220,39 @@
       margin-bottom: 6px;
     }
 
-    .aspect-grid.five {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .aspect-grid.five .aspect:last-child:nth-child(odd) {
-      grid-column: 1 / -1;
-    }
-
-    /* 日課與個人分析的補充元素 */
+    .body > .section-title { margin-top: 16px; margin-bottom: 8px; }
+    /* 緊湊版面 */
+    .daily-analysis, .jieqi-ys, .fold-section { margin-bottom: 12px; }
+    .daily-analysis .da-head, .jieqi-ys > summary, .fold-section > summary { padding-top: 8px; padding-bottom: 8px; }
+    .fold-section .meta-grid { gap: 6px; }
+    .meta-item { min-height: 0; padding: 6px 8px; }
+    .meta-item .value { font-size: 0.95rem; }
+    .da-steps { gap: 0; margin-bottom: 8px; }
+    .da-step { display: block; padding: 6px 2px; border: 0; border-bottom: 1px dashed rgba(31, 107, 58, 0.2); border-radius: 0; background: none; box-shadow: none; }
+    .da-step .t { margin: 0; color: var(--yi); font-weight: 700; }
+    .da-step .c, .da-actions ol { font-size: 0.9rem; line-height: 1.55; }
+    .da-actions { padding: 8px 12px; }
+    .da-actions h4 { margin-bottom: 2px; }
+    .jieqi-ys .jys-body { padding: 4px 12px 8px; }
+    .yi-box, .ji-box { display: flex; align-items: flex-start; gap: 10px; min-height: 0; padding: 8px 10px; }
+    .yi-box h3, .ji-box h3 { flex: none; margin: 0; padding: 0; border: 0; line-height: 1.6; }
+    .yi-box .tag-list, .ji-box .tag-list { flex: 1; justify-content: flex-start; gap: 5px; }
+    .tag { padding: 3px 8px; }
+    .personal-head { padding: 8px 14px; }
+    .luck-badge { padding: 4px 12px; }
+    .personal-body { padding: 10px 12px 12px; }
+    .personal .summary-text, .personal .why-box, .advice-block, .tiji-tip, .aspect-grid { margin-bottom: 8px; }
+    .advice-block { padding: 6px 12px; }
+    .advice-block h4 { margin-bottom: 0; }
+    .tiji-tip { padding: 8px 12px; }
     .yi-ji { grid-template-columns: 1fr; }
-    .aspect .a-why { font-size: 0.75rem; line-height: 1.5; color: var(--muted); }
     .yi-box .tag.sure { background: var(--yi); color: #fff; }
     .ji-box .tag.sure { background: var(--ji); color: #fff; }
     .tag-none, .yiji-note { font-size: 0.8rem; color: var(--muted); }
-    .yiji-note { margin: 6px 2px 0; line-height: 1.6; }
+    .yiji-note { margin: 4px 2px 0; line-height: 1.6; }
     .yiji-note:empty { display: none; }
-    .yiji-raw, .why-box, .jys-more { margin-top: 10px; font-size: 0.85rem; line-height: 1.7; color: var(--ink); }
-    .yiji-raw > summary, .why-box > summary, .jys-more > summary { cursor: pointer; padding: 8px 2px; color: var(--muted); }
+    .why-box, .jys-more { margin-top: 10px; font-size: 0.85rem; line-height: 1.7; color: var(--ink); }
+    .why-box > summary, .jys-more > summary { cursor: pointer; padding: 8px 2px; color: var(--muted); }
     .why-box ul { list-style: none; padding: 0; margin: 0; }
     .why-box li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 2px; border-bottom: 1px dashed rgba(201, 162, 39, 0.3); }
     .why-box b { font-variant-numeric: tabular-nums; }
@@ -1615,10 +1262,10 @@
     .personal .summary-text { margin-bottom: 12px; }
     .personal .why-box { margin-bottom: 12px; }
     .jys-today { margin: 0; }
-    .jys-today > div { padding: 6px 0; border-bottom: 1px dashed rgba(31, 107, 58, 0.2); }
+    .jys-today > div { display: grid; grid-template-columns: 3em 1fr; align-items: baseline; padding: 5px 0; border-bottom: 1px dashed rgba(31, 107, 58, 0.2); }
     .jys-today dt { font-size: 0.78rem; color: var(--muted); }
-    .jys-today dd { margin: 0; font-size: 0.9rem; line-height: 1.7; color: var(--ink); }
-    .god { display: inline-block; margin: 2px 10px 2px 0; color: var(--muted); }
+    .jys-today dd { margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--ink); }
+    .god { display: inline-block; margin: 0 8px 0 0; font-size: 0.88rem; color: var(--muted); }
     .god.sure { color: var(--ink); }
     .god small { margin-left: 4px; font-size: 0.75rem; font-weight: 400; color: var(--muted); }
 
@@ -1633,11 +1280,8 @@
 
     /* 置頂：樂透／頭獎日一覽 */
     .lottery-top {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      margin: 0 0 12px;
-      padding: 12px 14px 12px;
+      margin: 0 0 10px;
+      padding: 6px 12px 8px;
       border-radius: 16px;
       border: 2px solid #c48a00;
       background: linear-gradient(165deg, #fff8d0 0%, #ffe27a 45%, #f5c63a 100%);
@@ -1677,8 +1321,11 @@
     .lottery-top:not([open]) > summary.lt-head::after {
       transform: rotate(-90deg);
     }
+    /* 展開時隨頁面捲動，收合成一行才固定在頂端 */
     .lottery-top:not([open]) {
-      padding-bottom: 10px;
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 50;
     }
     .lottery-top .lt-title {
       font-family: "Noto Serif TC", serif;
@@ -1693,11 +1340,6 @@
       margin-left: auto;
       min-width: 0;
     }
-    .lottery-top .lt-sub {
-      font-size: 0.72rem;
-      letter-spacing: 0.06em;
-      opacity: 0.75;
-    }
     .lottery-top .lt-peek {
       display: none;
       font-size: 0.82rem;
@@ -1709,22 +1351,21 @@
       max-width: min(46vw, 220px);
     }
     .lottery-top:not([open]) .lt-peek { display: inline; }
-    .lottery-top:not([open]) .lt-sub { display: none; }
     .lottery-top .lt-peek.jackpot { color: #9b1c1c; }
     .lottery-top .lt-peek.buy { color: #8a5a00; }
     .lottery-top .lt-peek.avoid { color: #6b4a4a; font-weight: 700; }
     .lottery-top .lt-today {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
     .lottery-top .lt-person {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 10px;
+      padding: 6px 10px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.45);
       border: 1px solid rgba(120, 70, 0, 0.15);
@@ -1805,19 +1446,8 @@
       display: block;
       padding: 2px 2px 4px;
     }
-    .lottery-top .lt-disc {
-      margin-top: 8px;
-      font-size: 0.66rem;
-      line-height: 1.45;
-      opacity: 0.7;
-    }
 
     /* 語言切換 */
-    .lang-bar {
-      display: flex;
-      justify-content: flex-end;
-      margin: 0 0 10px;
-    }
     .lang-toggle {
       appearance: none;
       border: 1px solid rgba(201, 162, 39, 0.55);
@@ -1854,30 +1484,13 @@
       .lottery-top {
         margin-left: -4px;
         margin-right: -4px;
-        padding: 10px 10px 10px;
+        padding: 4px 10px 8px;
         border-radius: 14px;
-        top: env(safe-area-inset-top, 0px);
       }
       .lottery-top > summary.lt-head { min-height: 42px; }
       .lottery-top[open] > summary.lt-head { margin-bottom: 6px; }
       .lottery-top .lt-title { font-size: 0.95rem; letter-spacing: 0.08em; }
       .lottery-top .lt-peek { font-size: 0.78rem; max-width: 42vw; }
-      .lottery-top .lt-person {
-        flex-wrap: wrap;
-        align-items: flex-start;
-        padding: 8px 9px;
-        gap: 4px 8px;
-      }
-      .lottery-top .lt-who {
-        font-size: 0.8rem;
-        letter-spacing: 0.03em;
-        max-width: 100%;
-        line-height: 1.35;
-      }
-      .lottery-top .lt-status {
-        font-size: 0.86rem;
-        margin-left: auto;
-      }
       .lottery-top .lt-upcoming > summary {
         min-height: 42px;
         font-size: 0.82rem;
@@ -1886,7 +1499,6 @@
         font-size: 0.72rem;
         padding: 7px 10px;
       }
-      .lottery-top .lt-disc { font-size: 0.62rem; }
       .personal-head .who { font-size: 0.95rem; letter-spacing: 0.08em; }
       .lottery-banner .lb-title { font-size: 1rem; }
     }
@@ -1899,7 +1511,6 @@
         <span class="lt-title" data-i18n="lotteryTopTitle">樂透／頭獎日</span>
         <span class="lt-head-meta">
           <span class="lt-peek" id="lotteryTopPeek"></span>
-          <span class="lt-sub" data-i18n="lotteryTopSub">置頂速覽</span>
         </span>
       </summary>
       <div class="lt-body" role="status" aria-live="polite">
@@ -1910,7 +1521,6 @@
             <div class="lt-chips" id="lotteryTopDays"></div>
           </div>
         </details>
-        <div class="lt-disc" data-i18n="lotteryDisc">民俗偏財擇日，僅供趣味參考，不能保證中獎。</div>
       </div>
     </details>
     <script>
@@ -1923,10 +1533,6 @@
         } catch (e) {}
       })();
     </script>
-    <div class="lang-bar">
-      <button type="button" class="lang-toggle" id="langToggle" title="切換為日本語">日本語</button>
-    </div>
-
     <div class="install-tip" id="installTip" role="status">
       <strong data-i18n="installTitle">加到 iPhone 主畫面</strong><span data-i18n="installBody">，之後可像 App 一樣點開查詢（離線也能用）：</span><br />
       <span data-i18n="installStep1">1. 點 Safari 底部</span><strong data-i18n="installShare">分享</strong><span data-i18n="installStep1b">（方框＋向上箭頭）</span><br />
@@ -1940,7 +1546,7 @@
     <header class="app-header">
       <div class="seal" data-i18n="seal">曆</div>
       <h1 data-i18n="appTitle">每日黃曆</h1>
-      <p data-i18n="appSubtitle">擇日 · 宜忌 · 干支</p>
+      <button type="button" class="lang-toggle" id="langToggle" title="切換為日本語">日本語</button>
     </header>
 
     <div class="date-nav">
@@ -1960,7 +1566,6 @@
           <span class="chip" id="zodiacChip">生肖 —</span>
           <span class="chip" id="constellationChip">星座 —</span>
           <span class="chip" id="jieqiChip">節氣 —</span>
-          <span class="chip" id="liushenChip">六神 —</span>
         </div>
       </div>
 
@@ -1982,7 +1587,6 @@
             <div class="da-actions">
               <h4 data-i18n="todayActions">今日行動方案</h4>
               <ol id="daActions"></ol>
-              <div class="da-foot" data-i18n="daFoot">依值神 → 宜忌 → 奇門 → 六壬 四步歸納 · 僅供民俗參考</div>
             </div>
           </div>
         </section>
@@ -2026,8 +1630,8 @@
                 <div class="value" id="zhishenQinglong">—</div>
               </div>
               <div class="meta-item">
-                <div class="label" data-i18n="labelHuanghei">黃黑道</div>
-                <div class="value" id="zhishenDao">—</div>
+                <div class="label" data-i18n="xiu28">二十八宿</div>
+                <div class="value" id="xiu">—</div>
               </div>
               <div class="meta-item full">
                 <div class="label" data-i18n="labelJishen">吉神宜趨</div>
@@ -2037,66 +1641,18 @@
                 <div class="label" data-i18n="labelXiongshen">凶神宜忌</div>
                 <div class="value" id="xiongshen">—</div>
               </div>
-              <div class="meta-item">
-                <div class="label" data-i18n="xiu28">二十八宿</div>
-                <div class="value" id="xiu">—</div>
-              </div>
-              <div class="meta-item">
-                <div class="label" data-i18n="labelJishi">白天吉時</div>
-                <div class="value" id="jishi">—</div>
-              </div>
-              <div class="meta-item full">
-                <div class="label" data-i18n="labelFangwei">方位參考</div>
-                <div class="value" id="fangwei">—</div>
-              </div>
 
               <div class="liuren-box" id="liurenBox">
                 <div class="label" data-i18n="liurenTitle">大六壬日課</div>
-                <div class="liuren-grid">
-                  <div class="row">
-                    <span class="k" data-i18n="lrYuejiang">月將</span>
-                    <span class="v" id="lrYuejiang">—</span>
-                  </div>
-                  <div class="row">
-                    <span class="k" data-i18n="lrZhanshi">占時</span>
-                    <span class="v" id="lrZhanshi">—</span>
-                  </div>
-                  <div class="row">
-                    <span class="k" data-i18n="lrXunkong">旬空</span>
-                    <span class="v" id="lrXunkong">—</span>
-                  </div>
-                  <div class="row">
-                    <span class="k" data-i18n="lrGuiren">貴人</span>
-                    <span class="v" id="lrGuiren">—</span>
-                  </div>
-                  <div class="row span2">
-                    <span class="k" data-i18n="lrJigong">日辰寄宮</span>
-                    <span class="v" id="lrJigong">—</span>
-                  </div>
-                </div>
-                <div class="liuren-ke" id="lrSike"></div>
                 <div class="liuren-chuan" id="lrSanchuan"></div>
-                <div class="liuren-note" id="lrNote" data-i18n="lrNote">以月將加時起天地盤 · 四課三傳 · 僅供參考</div>
               </div>
 
               <div class="liuren-box qimen-box" id="qimenBox">
                 <div class="label" data-i18n="qimenTitle">日家奇門</div>
                 <div class="liuren-grid">
-                  <div class="row">
+                  <div class="row span2">
                     <span class="k" data-i18n="qmDun">用遁</span>
                     <span class="v" id="qmDun">—</span>
-                  </div>
-                  <div class="row">
-                    <span class="k" data-i18n="qmCenter">中宮星</span>
-                    <span class="v" id="qmCenter">—</span>
-                  </div>
-                  <div class="row">
-                    <span class="k" data-i18n="qmTaiYi">太乙落宮</span>
-                    <span class="v" id="qmTaiYi">—</span>
-                  </div>
-                  <div class="row">
-                    <span class="k" data-i18n="qmRest">休門落宮</span>
-                    <span class="v" id="qmRest">—</span>
                   </div>
                   <div class="row span2">
                     <span class="k" data-i18n="qmLucky">吉門方位（開／休／生）</span>
@@ -2108,7 +1664,6 @@
                   </div>
                 </div>
                 <div class="qm-board" id="qmBoard" aria-label="奇門九宮盤"></div>
-                <div class="liuren-note" id="qmNote" data-i18n="qmNote">依《古今圖書集成》日家奇門排盤，各書起法不同 · 僅供民俗參考</div>
               </div>
             </div>
           </div>
@@ -2127,29 +1682,21 @@
         </div>
         <p class="yiji-note" id="yijiSplit"></p>
         <p class="yiji-note" data-i18n="yijiLegend">實心標籤＝兩套曆書都這麼說；淺色＝只有一套提到</p>
-        <details class="yiji-raw">
-          <summary data-i18n="yijiRaw">通書原文</summary>
-          <div id="yijiRaw">—</div>
-        </details>
-
         <div class="section-title" data-i18n="pengzuTitle">彭祖百忌</div>
         <div class="quote">
-          <span class="q-label" data-i18n="pengzuLabel">今日宜謹記</span>
           <span class="pengzu-classic" id="pengzu">—</span>
-          <span class="pengzu-advice" id="pengzuAdvice" hidden>
-            <span class="pa-label" data-i18n="pengzuAdviceLabel">生活白話建議</span>
-            <span id="pengzuAdviceText">—</span>
-          </span>
+          <span class="pengzu-advice" id="pengzuAdvice">—</span>
         </div>
 
-        <div class="section-title" style="margin-top: 20px;" data-i18n="personalTitle">個人專屬運勢</div>
+        <div class="section-title" data-i18n="huangjiTitle">皇極讖言</div>
+        <div class="quote gua" id="dayGua">—</div>
+
+        <div class="section-title" data-i18n="personalTitle">個人專屬運勢</div>
         <div class="personal-list" id="personalList" data-i18n-aria="personalAria" aria-label="個人運勢列表"></div>
       </div>
     </article>
 
-    <footer>
-      <span data-i18n="footer1">傳統黃曆文化參考 · 個人運勢＝lunar_python 精算＋三維映射語意轉譯</span><br />
-      <span data-i18n="footer2">僅供趣味與民俗參考 · 非專業命理／擇日依據</span>
+    <footer><span data-i18n="footer">民俗參考，不保證中獎；身體不適請就醫</span>
     </footer>
   </div>
 
@@ -2158,13 +1705,13 @@
   <script src="lib/analysis-engine.js"></script>
   <script src="lib/personal-system.js"></script>
   <script src="lib/shushu.js"></script>
+  <script src="lib/yijing.js"></script>
   <script src="lib/daily.js"></script>
   <script src="lib/jieqi-yangsheng.js"></script>
   <script>
     /* ========== 常數 ========== */
     const TIAN_GAN = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
     const DI_ZHI = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
-    const SHENG_XIAO = ["鼠", "牛", "虎", "兔", "龍", "蛇", "馬", "羊", "猴", "雞", "狗", "豬"];
     const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
     const LUNAR_MONTHS = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "臘"];
     const LUNAR_DAYS = [
@@ -2198,20 +1745,6 @@
       丑: "戌", 未: "戌"
     };
 
-    const QINGLONG_HINT = {
-      青龍: "黃道吉神 · 利有攸往、求謀可成",
-      明堂: "黃道吉神 · 利見貴人、諸事可為",
-      天刑: "黑道凶神 · 忌詞訟、刑罰、動刀兵",
-      朱雀: "黑道凶神 · 防口舌是非、文書糾紛",
-      金匱: "黃道吉神 · 利財帛、契約、納財",
-      天德: "黃道吉神 · 百事可為、化解凶煞",
-      白虎: "黑道凶神 · 忌爭鬥、血光、手術非急",
-      玉堂: "黃道吉神 · 利文事、見貴、安居",
-      天牢: "黑道凶神 · 忌監禁、拘束、糾紛",
-      玄武: "黑道凶神 · 防盜失、欺瞞、暗耗",
-      司命: "黃道吉神 · 利祈福、安神、穩事",
-      勾陳: "黑道凶神 · 忌田土爭執、糾纏不清"
-    };
     const WUXING_GAN = { 甲: "木", 乙: "木", 丙: "火", 丁: "火", 戊: "土", 己: "土", 庚: "金", 辛: "金", 壬: "水", 癸: "水" };
     const WUXING_ZHI = { 子: "水", 丑: "土", 寅: "木", 卯: "木", 辰: "土", 巳: "火", 午: "火", 未: "土", 申: "金", 酉: "金", 戌: "土", 亥: "水" };
 
@@ -2234,30 +1767,14 @@
       酉: "酉不會客醉坐顛狂", 戌: "戌不吃犬作怪上床", 亥: "亥不嫁娶不利新郎"
     };
 
-    /** 彭祖百忌 → 現代生活白話（對應日干、日支各一則） */
+    /** 彭祖百忌白話：照原句本義 */
     const PENGZU_ADVICE = {
-      甲: "少動大額存款、庫存出清或急著「開倉」式花費；重要金流進出多核對一遍。",
-      乙: "不宜硬推從零開始的長線計畫或栽種式投資；已開始的事可養、新芽可緩。",
-      丙: "少動廚房大改、瓦斯爐具與明火相關整修；用火用電多留意安全。",
-      丁: "非必要不做大變髮型、頭部侵入美容或手術；保養以溫和為主。",
-      戊: "不宜急簽買地、大片責任承包；不動產與「接大田」式承諾可再緩一日。",
-      己: "少撕破臉解約、強行廢止文件；合約爭議先冷靜溝通，勿衝動蓋章或撕毀。",
-      庚: "不宜開針灸經絡類新療程，也少空轉無效的流水線硬推；先對齊再動手。",
-      辛: "少推出尚未熟成的產品或醃釀類「合醬」事務；品質未穩前先內部覆核。",
-      壬: "少涉水遠遊、游泳潛水；留意漏水、淹水與防水，戶外近水多小心。",
-      癸: "不宜興訟硬槓、對簿公堂；爭執先協商，理弱時更忌意氣用事。",
-      子: "少為小事反復問卜或過度依賴他人決策；自己先想清楚再問人。",
-      丑: "不宜就職上任、冠帶儀式或正式換身分；重要「穿上新角色」可另擇日。",
-      寅: "正式祭拜、許願儀式宜從簡；心存敬意即可，不必大張旗鼓。",
-      卯: "不宜新鑿井、開挖深坑或動基礎水源工程；基礎設施開挖改日較穩。",
-      辰: "情緒大悲大慟時給自己緩衝，喪葬與傷心事沉穩處理，勿硬撐逞強。",
-      巳: "少安排遠途出差旅行；財物收妥少露白，貴重物品不離身。",
-      午: "不宜蓋屋頂、封頂裝修或大動屋舍結構；住家大改可改期。",
-      未: "非急症少試新藥、偏方或來路不明保健品；用藥務必遵醫囑。",
-      申: "不宜換床安床、大搬臥室床具；睡眠環境大調整可另擇日。",
-      酉: "少大宴賓客、飲酒過量；聚會宜節制，避免醉後失言失態。",
-      戌: "飲食求潔淨，少吃來路不明的肉食；寵物與居家衛生多留意。",
-      亥: "不宜嫁娶訂盟、重大情感承諾；喜事與名分大事可另擇吉日。"
+      甲: "不動用存款、不做大筆支出", 乙: "不移栽花木", 丙: "不修爐灶、瓦斯設備", 丁: "不剪髮剃頭",
+      戊: "不簽收房地產", 己: "不毀約、不撕文件", 庚: "不織布縫紉", 辛: "不釀醬醃漬",
+      壬: "不動水路，留意漏水", 癸: "不打官司",
+      子: "不反覆占卜", 丑: "不辦就任或成年儀式", 寅: "不辦祭祀", 卯: "不鑿井開挖",
+      辰: "不為舊事痛哭", 巳: "不出遠門，財物收好", 午: "不修屋頂", 未: "不亂試新藥（該吃的藥照吃）",
+      申: "不換床安床", 酉: "不宴客喝醉", 戌: "不吃狗肉", 亥: "不辦婚嫁"
     };
 
     function buildPengzuAdvice(dayGan, dayZhi) {
@@ -2266,12 +1783,7 @@
       const a = table[dayGan] || PENGZU_ADVICE[dayGan];
       const b = table[dayZhi] || PENGZU_ADVICE[dayZhi];
       if (!a && !b) return "";
-      const gLabel = (window.I18N && I18N.t("pengzuGan")) || "日干";
-      const zLabel = (window.I18N && I18N.t("pengzuZhi")) || "日支";
-      const parts = [];
-      if (a) parts.push(`【${gLabel}·${dayGan}】${a}`);
-      if (b) parts.push(`【${zLabel}·${dayZhi}】${b}`);
-      return parts.join(" ");
+      return [a, b].filter(Boolean).join(isJa ? "、" : "；");
     }
 
     function t(key, params) {
@@ -2282,10 +1794,10 @@
       子: "午", 丑: "未", 寅: "申", 卯: "酉", 辰: "戌", 巳: "亥",
       午: "子", 未: "丑", 申: "寅", 酉: "卯", 戌: "辰", 亥: "巳"
     };
+    // 三合局定煞方：申子辰煞南、亥卯未煞西、寅午戌煞北、巳酉丑煞東
     const SHA_MAP = {
-      子: "南", 午: "北", 卯: "西", 酉: "東",
-      寅: "南", 申: "北", 巳: "西", 亥: "東",
-      辰: "南", 戌: "北", 丑: "東", 未: "西"
+      申: "南", 子: "南", 辰: "南", 亥: "西", 卯: "西", 未: "西",
+      寅: "北", 午: "北", 戌: "北", 巳: "東", 酉: "東", 丑: "東"
     };
     const ZHI_TO_XIAO = {
       子: "鼠", 丑: "牛", 寅: "虎", 卯: "兔", 辰: "龍", 巳: "蛇",
@@ -2318,12 +1830,6 @@
     ];
 
     /* 節氣（近似公式，供顯示） */
-    const JIEQI_NAMES = [
-      "小寒", "大寒", "立春", "雨水", "驚蟄", "春分",
-      "清明", "穀雨", "立夏", "小滿", "芒種", "夏至",
-      "小暑", "大暑", "立秋", "處暑", "白露", "秋分",
-      "寒露", "霜降", "立冬", "小雪", "大雪", "冬至"
-    ];
 
     /* ========== 工具 ========== */
     function pad(n) { return String(n).padStart(2, "0"); }
@@ -2523,8 +2029,6 @@
         name,
         isHuang,
         dao: isHuang ? "黃道" : "黑道",
-        startZhi,
-        hint: QINGLONG_HINT[name] || "",
         idx
       };
     }
@@ -2539,30 +2043,19 @@
       const jcDao = getJianChuDao(jianchu);
       const jcTagClass = jcDao.isHuang ? "huang" : "hei";
       const qlTagClass = qinglong.isHuang ? "huang" : "hei";
-      // 提示取前半句（頓號前）避免格子過擠
-      const hintShort = (qinglong.hint || "").split("·")[0].trim();
       return {
         jianchuHtml:
           `${jianchu}日` +
           `<span class="zs-tag ${jcTagClass}">${jcDao.dao}</span>`,
         qinglongHtml:
-          qinglong.name +
-          (hintShort ? `<div class="zs-hint">${hintShort}</div>` : ""),
-        daoHtml:
-          `<span class="zs-tag ${qlTagClass}">${qinglong.dao}</span>` +
-          `<div class="zs-hint">起於${qinglong.startZhi}支</div>`
+          `${qinglong.name}<span class="zs-tag ${qlTagClass}">${qinglong.dao}</span>`
       };
     }
 
-    function getConstellation(month, day) {
-      const table = [
-        [1, 20, "摩羯", "水瓶"], [2, 19, "水瓶", "雙魚"], [3, 21, "雙魚", "白羊"],
-        [4, 20, "白羊", "金牛"], [5, 21, "金牛", "雙子"], [6, 22, "雙子", "巨蟹"],
-        [7, 23, "巨蟹", "獅子"], [8, 23, "獅子", "處女"], [9, 23, "處女", "天秤"],
-        [10, 24, "天秤", "天蠍"], [11, 23, "天蠍", "射手"], [12, 22, "射手", "摩羯"]
-      ];
-      const t = table[month - 1];
-      return day < t[1] ? t[2] : t[3];
+    /** 太陽每逢中氣換宮，依當年實際中氣日 */
+    function getConstellation(jieqi) {
+      const order = "冬至小寒大寒立春雨水驚蟄春分清明穀雨立夏小滿芒種夏至小暑大暑立秋處暑白露秋分寒露霜降立冬小雪大雪";
+      return ["摩羯", "水瓶", "雙魚", "白羊", "金牛", "雙子", "巨蟹", "獅子", "處女", "天秤", "天蠍", "射手"][Math.floor(order.indexOf(jieqi) / 4)];
     }
 
     /**
@@ -2622,8 +2115,8 @@
               jieqi: name,
               jieqiDate: key(jqDate),
               tip: (window.I18N && I18N.isJa())
-                ? `明日は「${name}」。四絶日は諸事を控え、開業・婚姻・土木・埋葬・遠行を忌み、静守・整理・休息を。`
-                : `明日即「${name}」。四絕日諸事不宜，忌開張、嫁娶、動土、安葬、遠行；宜靜守、清理、休整。`
+                ? `開業・婚姻・土木・埋葬・遠行を忌み、静守・整理・休息を。`
+                : `忌開張、嫁娶、動土、安葬、遠行；宜靜守、清理、休整。`
             };
           }
         }
@@ -2640,8 +2133,8 @@
               jieqi: name,
               jieqiDate: key(jqDate),
               tip: (window.I18N && I18N.isJa())
-                ? `明日は「${name}」。四離日は気機の転換。開業・婚姻・土木・盟約を忌み、収心・守成・争いを控える。`
-                : `明日即「${name}」。四離日氣機轉換，忌開張、嫁娶、動土、訂盟；宜收心、守成、少起爭端。`
+                ? `開業・婚姻・土木・盟約を忌み、収心・守成・争いを控える。`
+                : `忌開張、嫁娶、動土、訂盟；宜收心、守成、少起爭端。`
             };
           }
         }
@@ -2693,6 +2186,7 @@
         const daysToNext = nxt && nxt !== cur ? daysBetween(noon, nxt.date) : 0;
         return {
           name: cur.name,
+          dayIn: daysBetween(cur.date, noon),
           isToday,
           next: nxt ? nxt.name : cur.name,
           daysToNext: Math.max(0, daysToNext)
@@ -2739,13 +2233,6 @@
 
     /* ========== 大六壬 ========== */
     function zhiIndex(z) { return DI_ZHI.indexOf(z); }
-
-    function hourZhiFromDate(date) {
-      // 23–1子 1–3丑 … 21–23亥
-      const h = date.getHours();
-      const idx = Math.floor(((h + 1) % 24) / 2);
-      return DI_ZHI[idx];
-    }
 
     // 洛書九宮顯示順序（視覺 3×3）：4 9 2 / 3 5 7 / 8 1 6
     const LUOSHU_ORDER = [4, 9, 2, 3, 5, 7, 8, 1, 6];
@@ -2831,9 +2318,6 @@
       }));
       return {
         dunLabel: q.yang ? t("qmYang") : t("qmYin"),
-        taiYi: GONG_NAME[q.taiYi],
-        rest: GONG_NAME[q.restGong],
-        center: `${q.star[5]}（${q.luck[5]}）`,
         lucky: cells.filter((c) => c.isLucky).map((c) => `${c.men}門${c.dir}（${c.star}${c.luck}）`).join("、"),
         best: cells.filter((c) => c.isBest).map((c) => ({ dir: c.dir, men: c.men, star: c.star })),
         cells
@@ -2847,23 +2331,11 @@
         dayGan: dayGZ.gan, dayZhi: dayGZ.zhi, hourZhi, jieqi: getCurrentJieQiName(date)
       });
       const [chu, zhong, mo] = r.chuan;
-      const gui = (h) => Shushu.liuren({
-        dayGan: dayGZ.gan, dayZhi: dayGZ.zhi, hourZhi: h, jieqi: getCurrentJieQiName(date)
-      }).gui;
       return {
-        yuejiang: `${r.yueJiangName}（${r.yueJiang}）· ${r.zhongqi}後`,
-        yuejiangShort: `${r.yueJiangName}${r.yueJiang}`,
-        hourZhi,
-        hourLabel: `${hourZhi}時（日課午時）`,
-        xunkong: r.kong.join(""),
-        guiren: `晝${gui("午")} · 夜${gui("子")} · 用${r.isDay ? "晝" : "夜"}${r.gui}`,
-        jigong: `日干寄${r.jiGong} · 日支${dayGZ.zhi}`,
-        sike: r.ke.map((k, n) => ({ n: n + 1, name: `${"一二三四"[n]}課`, upper: k.upper, lower: k.lower })),
         sanchuan: { method: r.method, chu, zhong, mo },
         chuJiang: r.general(chu),
         zhongJiang: r.general(zhong),
-        moJiang: r.general(mo),
-        note: `取法：${r.method} · 月將加${hourZhi}時 · 僅供民俗參考`
+        moJiang: r.general(mo)
       };
     }
 
@@ -2882,233 +2354,6 @@
     function parsePillar(full) {
       if (!full || full.length < 2) return null;
       return { gan: full[0], zhi: full[1], full: full.slice(0, 2) };
-    }
-
-    /* ========== 皇極數 · 元會運世 · 讖言 ========== */
-    // 一元=12會=30運×12=4320世；以「年」為小元，月→會、日→運、時→世
-    // 先天六十四卦序（圓圖常見簡序，作數序取卦索引）
-    const HUANGJI_GUA64 = [
-      "乾為天", "坤為地", "水雷屯", "山水蒙", "水天需", "天水訟", "地水師", "水地比",
-      "風天小畜", "天澤履", "地天泰", "天地否", "天火同人", "火天大有", "地山謙", "雷地豫",
-      "澤雷隨", "山風蠱", "地澤臨", "風地觀", "火雷噬嗑", "山火賁", "山地剝", "地雷復",
-      "天雷無妄", "山天大畜", "山雷頤", "澤風大過", "坎為水", "離為火", "澤山咸", "雷風恆",
-      "天山遯", "雷天大壯", "火地晉", "地火明夷", "風火家人", "火澤睽", "水山蹇", "雷水解",
-      "山澤損", "風雷益", "澤天夬", "天風姤", "澤地萃", "地風升", "澤水困", "水風井",
-      "澤火革", "火風鼎", "震為雷", "艮為山", "風山漸", "雷澤歸妹", "雷火豐", "火山旅",
-      "巽為風", "兌為澤", "風水渙", "水澤節", "風澤中孚", "雷山小過", "水火既濟", "火水未濟"
-    ];
-    // 數序對應應驗讖文 + 白話說明（六十四卦民俗簡編）
-    const HUANGJI_CHENWEN = [
-      "潛龍勿用，蓄勢於淵；今日宜藏鋒，待時而動。",
-      "厚德載物，靜中生機；穩紮根基，勿急求成。",
-      "草創艱難，宜求助於人；小事可成，大事緩圖。",
-      "蒙以養正，虛心受教；迷時勿斷，問道則明。",
-      "需于酒食，耐心等待；時機未至，強求反滯。",
-      "爭訟傷和，退一步海闊；和為貴，訟則終凶。",
-      "師出以律，眾志可成；有領導則吉，散亂則危。",
-      "親比得人，互助有功；近賢遠佞，事半功倍。",
-      "密雲不雨，積蓄未發；修文習藝，以待密雲化雨。",
-      "如履薄冰，慎行則亨；言行有節，可涉大川。",
-      "天地交泰，通達之象；合作互利，財帛可期。",
-      "閉塞不通，宜守不宜攻；小往大來未至，且安其位。",
-      "同人于野，以公心聚眾；求同存異，事可得助。",
-      "大有得眾，豐盛可期；滿而不溢，方能長保。",
-      "謙謙君子，有終吉；退讓非弱，後發先至。",
-      "雷出地奮，喜樂可為；宜宴樂和眾，忌驕縱失度。",
-      "隨時之義，隨緣而安；從善如流，可得貴人。",
-      "振民育德，整治舊弊；先革新己，再革新事。",
-      "臨民以德，感化勝於強迫；近悅遠來，漸入佳境。",
-      "風行地上，觀察入微；多看少說，方知真相。",
-      "明罰敕法，決斷宜速；咬合分明，去梗則暢。",
-      "文飾得宜，儀表與內涵並重；過度粉飾，反失其真。",
-      "剝極必復，勿再損下；處不利之時，守正待變。",
-      "一陽來復，轉機初現；從零開始，生機暗長。",
-      "無妄之災，宜誠不宜詐；妄動取禍，守正無咎。",
-      "篤實輝光，日新其德；積學儲才，大器可成。",
-      "自養養人，言語飲食有節；妄語傷身，慎口慎腹。",
-      "獨立不懼，澤滅木之象；非常之時，非常之舉須量力。",
-      "習坎重險，心亨行有尚；以誠通險，勿慌勿躁。",
-      "明兩作離，附麗得正；文明以止，照物則明。",
-      "二氣感應，以虛受人；感情、合作皆宜真誠相待。",
-      "恆久不已，利有攸往；持之以恆，小積成大。",
-      "天下有山，退而養德；知所進退，是謂高明。",
-      "雷在天上，壯而勿恃；君子用壯於禮，小人用壯於氣。",
-      "明出地上，進德修業；晝日三接，名利可漸。",
-      "明入地中，晦而能明；處困守正，終見光明。",
-      "風自火出，家道以正；先齊其家，後及其外。",
-      "二女同居，其志不同；求同存異，睽中求合。",
-      "蹇利西南，不利東北；知難而止，反身修德。",
-      "雷雨作解，赦過宥罪；解難之後，宜防再結。",
-      "山下有澤，懲忿窒欲；損己益人，長久之道。",
-      "風雷相益，遷善改過；見善則遷，有過則改。",
-      "揚于王庭，決而能和；果斷去佞，仍須以德。",
-      "天下有風，姤遇得奇；不期而遇，謹防私邪。",
-      "澤上於地，聚眾以正；有所附麗，勿聚非人。",
-      "地中生木，積小高大；循序升進，不可躐等。",
-      "澤無水困，致命遂志；困中求通，言寡尤、行寡悔。",
-      "木上有水，養而不窮；修井改邑，往來井井。",
-      "澤中有火，革新可成；順天應人，去故取新。",
-      "木上有火，鼎新革故；正位凝命，名器重之。",
-      "洊雷震，恐致福；震驚百里，不喪匕鬯。",
-      "兼山艮，止其所止；時止則止，時行則行。",
-      "山上有木，漸積而成；女歸吉，進以正。",
-      "澤上有雷，歸妹慎始；情感之事，名分宜正。",
-      "雷電皆至，豐大宜照；勿憂宜日中，過中則昃。",
-      "山上有火，旅琐琐；羈旅在外，柔順中正則吉。",
-      "隨風巽，申命行事；柔而能入，反復叮嚀。",
-      "麗澤兌，朋友講習；和悅得眾，尙須誠信。",
-      "風行水上，渙汗其大號；散中求聚，祭祀用大牲。",
-      "澤上有水，節以制度；苦節不可貞，中正為美。",
-      "澤上有風，中孚豚魚吉；信及於微，可涉大川。",
-      "山上有雷，小過可小事；不宜上宜下，過恭無咎。",
-      "水在火上，既濟勿忘患；初吉終亂，思患預防。",
-      "火在水上，未濟可濟；小狐汔濟，濡其尾，無攸利，慎之。"
-    ];
-    const HUANGJI_BAIHUA = [
-      "現在還不到出手的時候，先低調儲備實力，等機會成熟再行動。",
-      "踏實、厚道能帶來生機；把基礎打穩，不要急著求快速成功。",
-      "事情剛開始會比較辛苦，適合請人幫忙；小事可做，大事先緩緩。",
-      "不懂的地方要虛心請教，迷糊時別硬做決定，問清楚再走。",
-      "時機還沒到，先耐心等待；勉強推進反而卡住。",
-      "爭執容易傷和氣，退一步海闊天空；能和解就不要對簿公堂。",
-      "團隊要有紀律與帶頭人，大家齊心才成事；一盤散沙就危險。",
-      "多親近能互相幫助的人，遠離小人，做事會事半功倍。",
-      "條件像密雲還未下雨，先充實自己，等時機自然會開。",
-      "行事像走在薄冰上，小心謹慎就亨通；言行有分寸，才敢走遠路。",
-      "上下暢通、合作順利，適合互利共贏，財運也可期待。",
-      "目前較閉塞，宜守不宜攻；大機會還沒來，先安住本位。",
-      "用公心團結人，求同存異，容易得到助力。",
-      "成果豐盛、人緣不錯，但要滿而不溢，才能長久保住。",
-      "謙虛退讓不是軟弱，往往反而後來居上、有好結果。",
-      "適合開心聚會、和樂相處，但別驕傲放縱過頭。",
-      "順著情況調整自己，隨緣不執著，容易遇到貴人。",
-      "適合整頓舊問題；先改自己，再改事情，效果更好。",
-      "用德行感化比強迫有效；先讓身邊人開心，局面會漸入佳境。",
-      "多觀察、少說話，看細節才能看清真相。",
-      "該決斷就果斷，把卡點咬清楚、排除障礙，事情才會順。",
-      "外表與內在都要顧，過度包裝反而失真。",
-      "低潮快到盡頭，別再耗損自己；守住正道，等待轉機。",
-      "轉機剛萌芽，像春天第一陽；可從零開始，生機在暗中成長。",
-      "意外多因不誠或妄動；守誠、守正，就不易有災。",
-      "踏實積累、天天進步；把學問與能力存厚，大器可成。",
-      "說話、飲食都要有節制；亂說話傷身，也傷運。",
-      "非常時期要量力而為，獨立承擔可以，但別硬撐過頭。",
-      "前方有險阻，心要通達；用誠信過關，不要慌張急躁。",
-      "光明附麗於正道，文明而有分寸，才能把事情照亮。",
-      "感情與合作靠真心感應；虛心接納對方，關係才會好。",
-      "長久堅持才有利；每天小進步，最後能成大功。",
-      "該退就退、養精蓄銳；懂得進退，才是高明。",
-      "氣勢雖壯，不可仗勢欺人；有力量要用在禮與理上。",
-      "如日出地上，適合進修與拓展；名利可慢慢累積。",
-      "暫時處在晦暗，只要守正，終會再見光明。",
-      "家和萬事興；先把家裡、內務理順，再向外發展。",
-      "意見不合很正常，求同存異，在分歧中找會合點。",
-      "路難走時別硬衝，先停下來反省修養自己。",
-      "難題將解，宜寬恕、放下；解完後也要防再結怨。",
-      "少發怒、少貪慾；願意吃一點虧助人，路才長。",
-      "看到好的就學習，有過錯就改，進步會加速。",
-      "該清除的弊端要果斷，但清除後仍要以德服人。",
-      "不期而遇的機會可能出現，也要提防不正當的誘惑。",
-      "聚集人馬要走正道；依附的對象要選對，別跟錯人。",
-      "像樹木從地裡長，一步步升高；循序漸進，不要跳級硬衝。",
-      "處於困境要立志求通；少說招禍的話，少做後悔的事。",
-      "像井水養人，源源不絕；修好制度與習慣，往來才順暢。",
-      "適合革新、改變舊規；順著時勢去舊換新。",
-      "鼎新革故，名分與責任要端正，重要職位要慎重。",
-      "震驚之中反而有福；大事當前保持鎮定，就不失方寸。",
-      "該停就停、該走就走；止於該止之處，才不會亂。",
-      "進步像山上樹木，慢慢長成；以正道前進就吉利。",
-      "感情、婚嫁類事要慎重開始，名分與責任要清楚。",
-      "豐盛之時要像正午般照亮自己，也別過中太滿而偏斜。",
-      "在外奔波宜柔順中正，瑣碎委屈中守住分寸。",
-      "溫和地進入狀況，反覆溝通叮嚀，事情才推得動。",
-      "與朋友互相學習很有益；和氣能聚人，但仍要講誠信。",
-      "人心渙散時，先發號施令凝聚共識；散中求聚。",
-      "凡事要有節度制度，但過度刻薄也不好，中正最好。",
-      "誠信連微小之處都做得到，大事才敢放心去做。",
-      "可做小事、宜低調；不宜硬往上衝，恭敬一點反而無咎。",
-      "事情看似完成，仍要防患未然；開始順利，結尾別鬆懈。",
-      "還沒完全成功，像小狐狸渡河沾濕尾巴；謹慎再謹慎。"
-    ];
-
-
-    /**
-     * 皇極元會運世（對齊生辰／流日八字四柱）
-     * 元＝年柱六十甲子序(1–60)
-     * 會＝月支自寅起(寅1…丑12)＝節氣月建
-     * 運＝日柱甲子序折 1–30
-     * 世＝時支(子1…亥12)
-     * 流日「定日」固定以午時取世，避免同一天因當前時刻換時辰導致讖言亂跳
-     */
-    function pillarsToHuangjiShuxu(yearGZ, monthGZ, dayGZ, hourGZ, meta) {
-      const yuan = jiaZiIndex(yearGZ.gan, yearGZ.zhi) + 1;
-      const hui = ((DI_ZHI.indexOf(monthGZ.zhi) - 2 + 12) % 12) + 1;
-      const yun = (jiaZiIndex(dayGZ.gan, dayGZ.zhi) % 30) + 1;
-      const shi = DI_ZHI.indexOf(hourGZ.zhi) + 1;
-      const yearXu = (hui - 1) * 360 + (yun - 1) * 12 + shi;
-      const totalXu = (yuan - 1) * 4320 + yearXu;
-      const guaIdx = ((totalXu - 1) % 64 + 64) % 64;
-      const pillarsLabel = `${yearGZ.full} ${monthGZ.full} ${dayGZ.full} ${hourGZ.full}`;
-      return {
-        yuan, hui, yun, shi, yearXu, totalXu, guaIdx,
-        yearGZ: yearGZ.full,
-        monthGZ: monthGZ.full,
-        dayGZ: dayGZ.full,
-        timeGZ: hourGZ.full,
-        pillarsLabel,
-        label: `元${yuan}·會${hui}·運${yun}·世${shi}`,
-        yearXuLabel: `柱內序第${yearXu}`,
-        totalXuLabel: `總序第${totalXu}`,
-        gua: HUANGJI_GUA64[guaIdx],
-        chenwen: HUANGJI_CHENWEN[guaIdx],
-        baihua: HUANGJI_BAIHUA[guaIdx],
-        meta: meta || null
-      };
-    }
-
-    /** 歷史尺度元會運世（堯甲辰起算簡推，供對照） */
-    function historicalYuanHuiYunShi(year) {
-      const YAO = -2357;
-      let elapsed = year - YAO;
-      if (elapsed < 0) elapsed = 0;
-      const HUI_YEARS = 10800;
-      const YUN_YEARS = 360;
-      const SHI_YEARS = 30;
-      const huiIdx = Math.floor(elapsed / HUI_YEARS) % 12;
-      const remHui = elapsed % HUI_YEARS;
-      const yunIdx = Math.floor(remHui / YUN_YEARS) % 30;
-      const remYun = remHui % YUN_YEARS;
-      const shiIdx = Math.floor(remYun / SHI_YEARS) % 12;
-      const huiName = DI_ZHI[huiIdx] + "會";
-      return {
-        label: `${huiName}·第${yunIdx + 1}運·第${shiIdx + 1}世`,
-        huiName,
-        yun: yunIdx + 1,
-        shi: shiIdx + 1
-      };
-    }
-
-    /**
-     * 本命總序（含年柱元）× 流日柱內序 → 應驗讖文
-     * 同一公曆日固定午時流日，結果穩定可重現
-     */
-    function resolveHuangjiYingyan(birthXu, dayXu) {
-      const yingXu = ((birthXu.totalXu - 1 + dayXu.yearXu - 1) % 4320) + 1;
-      const guaIdx = (yingXu - 1) % 64;
-      const dayDirectIdx = (dayXu.totalXu - 1) % 64;
-      return {
-        yingXu,
-        yingLabel: `應驗序第${yingXu}`,
-        formula: `(本命總序${birthXu.totalXu} + 流日柱內序${dayXu.yearXu} − 1) mod 4320`,
-        gua: HUANGJI_GUA64[guaIdx],
-        chenwen: HUANGJI_CHENWEN[guaIdx],
-        baihua: HUANGJI_BAIHUA[guaIdx],
-        dayGua: HUANGJI_GUA64[dayDirectIdx],
-        dayChenwen: HUANGJI_CHENWEN[dayDirectIdx],
-        dayBaihua: HUANGJI_BAIHUA[dayDirectIdx],
-        birth: birthXu,
-        day: dayXu
-      };
     }
 
     /** 流日四柱（定日用午時） */
@@ -3136,42 +2381,28 @@
       return { yearGZ, monthGZ, dayGZ, hourGZ, hourZhi, jq };
     }
 
-    function computePersonHuangji(person, date) {
-      ensurePersonProfile(person);
-      const birthYear = person.birthYearGZ;
-      const birthMonth = person.birthMonthGZ;
-      const birthDay = person.birthDayGZ;
-      const birthHour = person.birthHourGZ;
-      const birthXu = pillarsToHuangjiShuxu(
-        birthYear, birthMonth, birthDay, birthHour,
-        { kind: "本命", solar: person.birthSolar }
-      );
+    /* ========== 皇極讖言（推算在 lib/yijing.js）========== */
+    const guaView = ({ name, title, text, zh, ja }) =>
+      ({ name, title, text, plain: window.I18N && I18N.isJa() ? ja : zh });
 
-      const flow = flowDayPillars(date);
-      const dayXu = pillarsToHuangjiShuxu(
-        flow.yearGZ, flow.monthGZ, flow.dayGZ, flow.hourGZ,
-        { kind: "流日定午", jq: flow.jq }
-      );
+    function computeDayGua(date, lunar) {
+      const jq = getJieQi(date);
+      return { ...guaView(Yijing.dayYao(jq.name, jq.dayIn)), year: Yijing.yearGua(lunar.year) };
+    }
 
-      const y = date.getFullYear();
-      const hist = historicalYuanHuiYunShi(y);
-      const ying = resolveHuangjiYingyan(birthXu, dayXu);
-
+    /** 依《河洛理數》由本人八字推今年卦與本月卦；閏月沿用前月 */
+    function computePersonGua(person, lunar) {
+      person.heluo ||= Yijing.natal({
+        pillars: [person.year, person.month, person.day, person.time],
+        year: person.birthLunar.year,
+        male: person.gender === "male"
+      });
+      const year = Yijing.flowYear(person.heluo, lunar.year);
+      if (!year) return null;
+      const month = Yijing.flowMonth(year, lunar.month);
       return {
-        birthSolar: person.birthSolar,
-        birthHour: birthHour.zhi,
-        birthHourPillar: birthHour.full,
-        birthBazi: birthXu.pillarsLabel,
-        flowBazi: dayXu.pillarsLabel,
-        birthXu,
-        dayXu,
-        hist,
-        ying,
-        displayChenwen: ying.chenwen,
-        displayBaihua: ying.baihua,
-        displayGua: ying.gua,
-        displayYingXu: ying.yingXu,
-        aligned: true
+        year: guaView(Yijing.read(year.gua, year.line)),
+        month: guaView(Yijing.read(month.gua, month.line))
       };
     }
 
@@ -3187,10 +2418,6 @@
       if ((ia + 2) % 5 === ib) return "我克";
       if ((ib + 2) % 5 === ia) return "克我";
       return "平";
-    }
-
-    function getLiuShen(gan) {
-      return PERSONAL_SYSTEM.mapping.liuShenByGan[gan];
     }
 
     function ensurePersonProfile(person) {
@@ -3226,7 +2453,7 @@
       person.yearGan = yearGZ.gan;
       person.yearZhi = yearGZ.zhi;
       person.xiao = ZHI_TO_XIAO[yearGZ.zhi];
-      person.constellation = getConstellation(bm, bd);
+      person.constellation = getConstellation(getJieQi(d).name);
       person.baziLine = `${yearGZ.full} ${monthGZ.full} ${dayGZ.full} ${hourGZ.full}`;
       person.titleHint = `${yearGZ.full}${person.xiao} · ${person.constellation}` +
         (person.gender === "female" ? " · 女" : person.gender === "male" ? "" : "");
@@ -3336,18 +2563,14 @@
       const copy = {
         jackpot: {
           title: say("今日適合拚頭獎", "今日は頭賞向き・購入日"),
-          kicker: say("古書偏財日", "古書の偏財日"),
-          tip: say("幫身與財局同到。維持固定小額，勿因好日子加碼。", "身の助けと財の局が揃う日。いつもの少額のままで、買い足さない。")
+          tip: say("維持平常的小額，不加碼。", "いつもの少額のままで、買い足さない。")
         },
         buy: {
           title: say("可小注試手氣", "小額なら購入可"),
-          kicker: say("可小注", "少額なら可"),
-          tip: say("有財但未成局。小額一注即可，勿加買。", "財はあるが局は成らず。少額・予算内のみ。")
+          tip: say("小額一注即可。", "少額・予算内のみ。")
         },
         avoid: {
-          title: say("今日不宜搏頭獎", "宝くじは控えめに"),
-          kicker: say("橫財宜守", "横財・守りの日"),
-          tip: say("幫身與財星未能兼得，改日再買較妥。", "身の助けと財星が揃わない日。改日を。")
+          title: say("今日不宜搏頭獎", "宝くじは控えめに")
         }
       }[tier];
       const why = [...vetoes, ...blocks];
@@ -3366,21 +2589,12 @@
     /** 個人卡片：固定資料＋頭獎日＋皇極；分數與文案由 applyFacts 補上 */
     function computePersonalFortune(date, almanacCtx, person) {
       ensurePersonProfile(person);
-      const y = date.getFullYear();
-      const m = date.getMonth() + 1;
-      const d = date.getDate();
       const { dayGZ } = almanacCtx;
-      const [by, bm, bd] = person.birthSolar.split("-").map(Number);
-      const xuAge = y - by + 1;
-      const age = y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
-      const L = person.birthLunar;
       const shiShen = HuangliEngine.shiShen(person.dayMaster, dayGZ.gan);
 
       return {
         person,
         score: null,
-        birthDayPillar: person.birthDayGZ.full,
-        lunarShort: (L.isLeap ? "閏" : "") + LUNAR_MONTHS[L.month - 1] + "月" + LUNAR_DAYS[L.day - 1],
         lottery: computeLotteryDay({
           person,
           dayGZ,
@@ -3390,14 +2604,7 @@
           jieqi: getCurrentJieQiName(date)
         }),
         shiShen,
-        huangji: computePersonHuangji(person, date),
-        chips: [
-          `${t("zodiac")} ${person.xiao}`,
-          `${t("pillars")} ${person.baziLine}`,
-          `${t("constellation")} ${person.constellation}`,
-          `${t("xuAge")} ${xuAge}`,
-          `${t("zhouAge")} ${age}`
-        ]
+        gua: computePersonGua(person, almanacCtx.lunarDate)
       };
     }
 
@@ -3431,17 +2638,17 @@
         ? t("todayJieqi", { name: jieqi.name })
         : t("jieqiAfter", { name: jieqi.name, n: jieqi.daysToNext, next: jieqi.next });
       if (siJueLi) {
-        jieqiText = `${siJueLi.label}（${t("tomorrowJieqi")} ${siJueLi.jieqi}）`;
+        jieqiText = siJueLi.label;
       }
 
       const wd = (window.I18N ? I18N.weekday(date.getDay()) : WEEKDAYS[date.getDay()]);
       const base = {
-        weekday: `${t("weekdayPrefix")}${wd}`,
+        weekday: t("weekdayFmt", { d: wd }),
         solar: t("solarFmt", { y, m, d }),
         lunar: formatLunar(lunar, yearGZ),
         ganzhiLine: `${yearGZ.full}年 ${monthGZ.full}月 ${dayGZ.full}日`,
         zodiac: `${t("zodiac")} ${ZHI_TO_XIAO[yearGZ.zhi]}`,
-        constellation: `${t("constellation")} ${getConstellation(m, d)}`,
+        constellation: `${t("constellation")} ${getConstellation(jieqi.name)}`,
         jieqi: jieqiText,
         siJueLi,
         wuxing: `${WUXING_GAN[dayGZ.gan]}${WUXING_ZHI[dayGZ.zhi]}之日`,
@@ -3454,13 +2661,19 @@
         pengzuAdvice: buildPengzuAdvice(dayGZ.gan, dayGZ.zhi),
         liuren: computeLiuRen(date, dayGZ),
         qimen: computeQimen(date, dayGZ),
-        liuShen: getLiuShen(dayGZ.gan),
+        lunarDate: lunar,
+        dayGua: computeDayGua(date, lunar),
         // for personal
         dayGZ, monthGZ, yearGZ, jianchu, qinglong
       };
       base.personals = PERSONS.map((person) => computePersonalFortune(date, base, person));
       return base;
     }
+
+    const guaHtml = (label, g) =>
+      `<div class="gua-head"><b>${label}</b> ${g.name} · ${g.title}</div>
+       <div class="gua-text">${g.text}</div>
+       <div class="gua-plain">${g.plain}</div>`;
 
     function renderPersonCard(p) {
       const person = p.person;
@@ -3476,39 +2689,31 @@
           <div class="personal-head">
             <div class="who">
               ${person.titleHint}
-              <small>${person.label} ${t("born")} · ${t("lunar")}${p.lunarShort} · ${t("dayPillar")}${p.birthDayPillar} · ${t("dayMaster")}${person.dayMaster}</small>
+              <small>${person.baziLine}</small>
             </div>
             <div class="luck-badge" style="box-shadow:${badgeShadow}">
               <span class="score">${ok ? p.score : "—"}</span>
               <span class="level">${ok ? p.level : ""}</span>
             </div>
-            <div class="lottery-pill ${p.lottery.tier}">${p.lottery.kicker}</div>
           </div>
           <div class="personal-body">
             <div class="lottery-banner ${p.lottery.tier}" role="status">
-              <div class="lb-kicker">${p.lottery.kicker}</div>
               <div class="lb-title">${p.lottery.title}</div>
               <div class="lb-why">${(p.lottery.tier === "avoid" ? p.lottery.blocks : p.lottery.reasons).join(" · ")}</div>
-              ${p.lottery.hour ? `<div class="lb-why">${p.lottery.hour.text}</div>` : ""}
-              <div class="lb-why">${p.lottery.tip}</div>
-              <div class="lb-disc">${t("lotteryDisc")}</div>
+              ${p.lottery.hour ? `<div class="lb-why">${p.lottery.hour.text}。${p.lottery.tip}</div>` : ""}
             </div>
             ${ok ? `
             <p class="summary-text">${p.summary}</p>
-            <div class="aspect-grid five">
+            <div class="aspect-grid">
               ${p.aspects.map((a) => `
                 <div class="aspect">
                   <div class="a-name">${a.name}</div>
-                  <div class="a-score">${a.score} ${t("scoreUnit")}</div>
                   <div class="a-bar"><i style="width:${a.score}%"></i></div>
-                  ${a.why.map((w) => `<div class="a-why">${w}</div>`).join("")}
+                  <div class="a-score">${a.score}</div>
                 </div>
               `).join("")}
             </div>
-            <div class="det-meta">
-              <div class="dm full"><span class="k">${t("todayTheme")}</span><span class="v">${p.theme}</span></div>
-              <div class="dm full"><span class="k">${t("backdrop")}</span><span class="v">${p.backdrop}</span></div>
-            </div>
+            <p class="theme-line">${p.theme}</p>
             <div class="advice-block do">
               <h4>${t("doTitle")}</h4>
               <ul>${p.yi.map((x) => `<li>${x}</li>`).join("")}</ul>
@@ -3528,34 +2733,14 @@
             <details class="why-box">
               <summary>${t("whyTitle")}</summary>
               <ul>${p.why.map(([label, pts]) => `<li><span>${label}</span><b class="${pts > 0 ? "up" : "down"}">${pts > 0 ? "+" : "−"}${Math.abs(pts).toFixed(1)}</b></li>`).join("")}</ul>
-              <p>${t("whyNote")}</p>
+              <p>${p.aspects.filter((a) => a.why.length).map((a) => `${a.name}：${a.why.join(" ")}`).join("<br>")}</p>
+              <p>${p.backdrop}<br>${t("whyNote")}</p>
             </details>
             ` : `<p class="summary-text">${t("noFacts")}</p>`}
-            <div class="profile-row">${p.chips.map((c) => `<span class="chip">${c}</span>`).join("")}</div>
-            ${p.huangji ? `
-            <div class="huangji-box">
-              <h4>${t("huangjiTitle")}</h4>
-              <div class="huangji-meta">
-                <div class="hm">
-                  <span class="k">${t("huangjiBirth")}</span>
-                  <span class="v">${p.huangji.birthXu.label}</span>
-                  <div class="zs-hint">${t("huangjiPillars")} ${p.huangji.birthBazi || p.huangji.birthXu.pillarsLabel}</div>
-                  <div class="zs-hint">${p.person.birthSolar.replace(/-/g, ".")}${p.huangji.birthHour}${t("hourChar")} · ${p.huangji.birthXu.totalXuLabel} · ${t("against")}${p.huangji.birthXu.gua}</div>
-                </div>
-                <div class="hm">
-                  <span class="k">${t("huangjiFlow")}</span>
-                  <span class="v">${p.huangji.dayXu.label}</span>
-                  <div class="zs-hint">${t("huangjiPillars")} ${p.huangji.flowBazi || p.huangji.dayXu.pillarsLabel}</div>
-                  <div class="zs-hint">${t("histScale")} ${p.huangji.hist.label} · ${p.huangji.dayXu.yearXuLabel} · ${t("against")}${p.huangji.dayXu.gua}</div>
-                </div>
-              </div>
-              <div class="huangji-chen">
-                <span class="hc-label">${t("huangjiYing")}${p.huangji.displayYingXu}</span>
-                <div class="hc-gua">${t("huangjiGua")}：${p.huangji.displayGua}${t("huangjiSynth")}</div>
-                <div class="hc-wen">${p.huangji.displayChenwen}</div>
-                <div class="hc-bai"><span class="hc-bai-label">${t("baihua")}</span>${p.huangji.displayBaihua || ""}</div>
-                <div class="zs-hint" style="margin-top:8px;opacity:0.85">${p.huangji.ying && p.huangji.ying.formula ? p.huangji.ying.formula : ""}</div>
-              </div>
+            ${p.gua ? `
+            <div class="quote gua">
+              ${guaHtml(t("guaMonth"), p.gua.month)}
+              <div class="gua-year">${t("guaYear")} ${p.gua.year.name}${p.gua.year.title}：${p.gua.year.plain}</div>
             </div>
             ` : ""}
           </div>
@@ -3601,7 +2786,7 @@
 
       const todayRows = (personals || []).map((p) => {
         const lot = p.lottery || { tier: "avoid", title: t("lotteryTodayNo") };
-        const label = (p.person && (p.person.titleHint || p.person.label)) || "";
+        const label = p.person.yearGan + p.person.yearZhi + p.person.xiao;
         const status =
           lot.tier === "jackpot" ? t("lotteryTodayJackpot")
             : lot.tier === "buy" ? t("lotteryTodayBuy")
@@ -3634,7 +2819,7 @@
       const chips = [];
       upcoming.forEach((row) => {
         row.days.forEach((d) => {
-          const short = row.label.replace(/\s+/g, "");
+          const short = row.who.split(" ")[0];
           chips.push(
             `<button type="button" class="lt-chip ${d.tier}" data-jump="${d.key}" title="${short} ${d.title}">${d.md} ${short.slice(0, 9)}${d.tier === "jackpot" ? " ★頭獎" : ""}${d.tier === "jackpot" && d.hour.agree ? "・三式同吉" : ""}</button>`
           );
@@ -3744,13 +2929,6 @@
       document.getElementById("zodiacChip").textContent = data.zodiac;
       document.getElementById("constellationChip").textContent = data.constellation;
       document.getElementById("jieqiChip").textContent = data.jieqi;
-      const lsChip = document.getElementById("liushenChip");
-      if (lsChip && data.liuShen) {
-        lsChip.textContent = `${t("liuShenPrefix")} ${data.liuShen.name}`;
-        lsChip.className = "chip " + (data.liuShen.luck === "吉" ? "ls-ji" : data.liuShen.luck === "凶" ? "ls-xiong" : "ls-mid");
-        lsChip.title = data.liuShen.hint || "";
-      }
-
       // 四絕日／四離日高對比標註
       const siAlert = document.getElementById("siAlert");
       const banner = document.querySelector(".banner");
@@ -3773,7 +2951,6 @@
       const zs = data.zhishenParts;
       document.getElementById("zhishenJianchu").innerHTML = zs.jianchuHtml;
       document.getElementById("zhishenQinglong").innerHTML = zs.qinglongHtml;
-      document.getElementById("zhishenDao").innerHTML = zs.daoHtml;
       const { fact } = data;
       const godList = (names) => names.map((g) => {
         const name = Daily.bare(g);
@@ -3781,33 +2958,20 @@
       }).join("");
       document.getElementById("jishen").innerHTML = fact ? godList(fact.jiShen) : "—";
       document.getElementById("xiongshen").innerHTML = fact ? godList(fact.xiongSha) : "—";
-      document.getElementById("fangwei").textContent = fact ? `喜神${fact.posXi} · 福神${fact.posFu} · 財神${fact.posCai}` : "—";
       document.getElementById("xiu").textContent = fact ? `${fact.xiu}宿（${fact.xiuLuck}）` : "—";
-      document.getElementById("jishi").textContent =
-        Daily.goodHours(data.dayGZ.zhi).map((h) => `${h.zhi}（${h.god}）`).join("、");
       document.getElementById("pengzu").textContent = data.pengzu;
-      const pengzuAdviceEl = document.getElementById("pengzuAdvice");
-      const pengzuAdviceText = document.getElementById("pengzuAdviceText");
-      if (pengzuAdviceEl && pengzuAdviceText) {
-        if (data.pengzuAdvice) {
-          pengzuAdviceText.textContent = data.pengzuAdvice;
-          pengzuAdviceEl.hidden = false;
-        } else {
-          pengzuAdviceText.textContent = "";
-          pengzuAdviceEl.hidden = true;
-        }
-      }
+      document.getElementById("pengzuAdvice").textContent = data.pengzuAdvice;
+      const g = data.dayGua;
+      document.getElementById("dayGua").innerHTML =
+        guaHtml(t("guaDay"), g) + (g.year ? `<div class="gua-year">${t("guaWorldYear")} ${g.year}</div>` : "");
 
       // 每日分析 + 今日行動（置於日辰要覽上方）
       const da = data.dailyAnalysis || { mode: "—", steps: [], actions: [t("noFacts")] };
       document.getElementById("daMode").textContent = da.mode;
-      document.getElementById("daSteps").innerHTML = da.steps.map((s, i) => `
+      document.getElementById("daSteps").innerHTML = da.steps.map((s) => `
         <div class="da-step">
-          <div class="n">${i + 1}</div>
-          <div>
-            <div class="t">${s.title}</div>
-            <div class="c">${s.content}</div>
-          </div>
+          <div class="t">${s.title}</div>
+          <div class="c">${s.content}</div>
         </div>
       `).join("");
       document.getElementById("daActions").innerHTML =
@@ -3818,17 +2982,6 @@
 
       // 大六壬
       const lr = data.liuren;
-      document.getElementById("lrYuejiang").textContent = lr.yuejiang;
-      document.getElementById("lrZhanshi").textContent = lr.hourLabel;
-      document.getElementById("lrXunkong").textContent = lr.xunkong;
-      document.getElementById("lrGuiren").textContent = lr.guiren;
-      document.getElementById("lrJigong").textContent = lr.jigong;
-      document.getElementById("lrSike").innerHTML = lr.sike.map(k => `
-        <div class="ke">
-          <div class="kn">${k.name}</div>
-          <div class="kv">${k.upper}上<br>${k.lower}下</div>
-        </div>
-      `).join("");
       document.getElementById("lrSanchuan").innerHTML = `
         <div class="ch">
           <div class="cn">${t("lrChu")}</div>
@@ -3846,14 +2999,10 @@
           <div class="ct">${lr.moJiang}</div>
         </div>
       `;
-      document.getElementById("lrNote").textContent = lr.note;
 
       // 奇門遁甲
       const qm = data.qimen;
       document.getElementById("qmDun").textContent = qm.dunLabel;
-      document.getElementById("qmCenter").textContent = qm.center;
-      document.getElementById("qmTaiYi").textContent = qm.taiYi;
-      document.getElementById("qmRest").textContent = qm.rest;
       document.getElementById("qmLucky").textContent = qm.lucky;
       document.getElementById("qmBest").textContent = qm.best.map((b) => `${b.dir}（${b.men}門・${b.star}）`).join("、") || t("none");
       document.getElementById("qmBoard").innerHTML = qm.cells.map((c) => `
@@ -3872,8 +3021,6 @@
       document.getElementById("yiList").innerHTML = tags(xj.yy, xj.y1);
       document.getElementById("jiList").innerHTML = tags(xj.jj, xj.j1);
       document.getElementById("yijiSplit").textContent = xj.sp.length ? `${t("yijiSplit")}${xj.sp.map(Daily.topicName).join("、")}` : "";
-      document.getElementById("yijiRaw").innerHTML = fact
-        ? `<p><b>${t("yi")}</b> ${fact.yi.join("、") || "—"}</p><p><b>${t("ji")}</b> ${fact.ji.join("、") || "—"}</p>` : "—";
 
       document.getElementById("personalList").innerHTML =
         data.personals.map(renderPersonCard).join("");

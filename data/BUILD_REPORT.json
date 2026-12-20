@@ -1,8 +1,8 @@
 {
-  "core-db.json_bytes": 57650,
-  "huangli-db.js_bytes": 57740,
-  "total_bytes": 115390,
-  "total_MB": 0.11,
+  "core-db.json_bytes": 56815,
+  "huangli-db.js_bytes": 56905,
+  "total_bytes": 113720,
+  "total_MB": 0.108,
   "under_500MB": true,
   "jieqi_years": 61
 }
