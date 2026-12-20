@@ -138,6 +138,24 @@ function loadPage() {
     eq(at, "八神", gongs.map((g) => qm.shen[g]).join(""), x.shen);
     eq(at, "天盤", gongs.map((g) => qm.tian[g].slice().sort().join("")).join(" "), x.tian);
   }
+  // 日家奇門：古書一百二十張盤圖，以及圖旁寫明的吉門方位
+  const rijia = JSON.parse(read("tests/fixtures/rijia.json"));
+  const GONG = { 坎: 1, 坤: 2, 震: 3, 巽: 4, 乾: 6, 兌: 7, 艮: 8, 離: 9 };
+  const dayPan = (x) => Shushu.qimenDay({ dayGan: x.day[0], dayZhi: x.day[1], jieqi: x.dun === "陽" ? "冬至" : "夏至" });
+  eq("日家", "盤圖張數", rijia.charts.length, 120);
+  for (const x of rijia.charts) {
+    const q = dayPan(x);
+    const at = `日家${x.dun}遁${x.day}`;
+    eq(at, "中宮星", q.star[5], x.center);
+    if (x.li) eq(at, "離宮星", q.star[9], x.li);
+    eq(at, "休門", q.restGong, GONG[x.xiu]);
+  }
+  for (const x of rijia.captions) eq(`日家${x.dun}遁${x.day}`, `${x.door}門`, dayPan(x).door[GONG[x.gong]], x.door);
+  for (const [key, dun] of [["2026-06-20", true], ["2026-06-21", false], ["2026-12-21", false], ["2026-12-22", true]]) {
+    const [y, m, d] = key.split("-").map(Number);
+    eq(key, "日家陽遁", (await page.computeDay(new Date(y, m - 1, d, 12))).qimen.dunLabel.startsWith("陽"), dun);
+  }
+
   const hourOf = async (key, id) =>
     (await page.computeDay(new Date(`${key}T12:00:00`))).personals.find((p) => p.person.id === id).lottery.hour;
   eq("2027-11-05", "先生三式同吉", (await hourOf("2027-11-05", "p1985")).agree, true);

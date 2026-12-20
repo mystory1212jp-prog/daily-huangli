@@ -1121,12 +1121,6 @@
       letter-spacing: 0.06em;
     }
 
-    .qm-cell .gods {
-      font-size: 0.68rem;
-      color: #3d5a4a;
-      margin-top: 1px;
-    }
-
     .qm-cell .gan-line {
       font-family: "Noto Serif TC", serif;
       font-weight: 700;
@@ -2086,35 +2080,35 @@
               </div>
 
               <div class="liuren-box qimen-box" id="qimenBox">
-                <div class="label" data-i18n="qimenTitle">奇門遁甲（日家 · 拆補）</div>
+                <div class="label" data-i18n="qimenTitle">日家奇門</div>
                 <div class="liuren-grid">
                   <div class="row">
-                    <span class="k" data-i18n="qmJu">用局</span>
-                    <span class="v" id="qmJu">—</span>
+                    <span class="k" data-i18n="qmDun">用遁</span>
+                    <span class="v" id="qmDun">—</span>
                   </div>
                   <div class="row">
-                    <span class="k" data-i18n="qmShi">用日</span>
-                    <span class="v" id="qmShi">—</span>
+                    <span class="k" data-i18n="qmCenter">中宮星</span>
+                    <span class="v" id="qmCenter">—</span>
                   </div>
                   <div class="row">
-                    <span class="k" data-i18n="qmZhifu">值符</span>
-                    <span class="v" id="qmZhifu">—</span>
+                    <span class="k" data-i18n="qmTaiYi">太乙落宮</span>
+                    <span class="v" id="qmTaiYi">—</span>
                   </div>
                   <div class="row">
-                    <span class="k" data-i18n="qmZhishi">值使</span>
-                    <span class="v" id="qmZhishi">—</span>
-                  </div>
-                  <div class="row span2">
-                    <span class="k" data-i18n="qmMeta">三奇六儀 · 空亡</span>
-                    <span class="v" id="qmMeta">—</span>
+                    <span class="k" data-i18n="qmRest">休門落宮</span>
+                    <span class="v" id="qmRest">—</span>
                   </div>
                   <div class="row span2">
                     <span class="k" data-i18n="qmLucky">吉門方位（開／休／生）</span>
                     <span class="v" id="qmLucky">—</span>
                   </div>
+                  <div class="row span2">
+                    <span class="k" data-i18n="qmBest">吉門又逢吉星</span>
+                    <span class="v" id="qmBest">—</span>
+                  </div>
                 </div>
                 <div class="qm-board" id="qmBoard" aria-label="奇門九宮盤"></div>
-                <div class="liuren-note" id="qmNote" data-i18n="qmNote">日家奇門拆補法 · 以日干支起盤 · 僅供民俗參考</div>
+                <div class="liuren-note" id="qmNote" data-i18n="qmNote">依《古今圖書集成》日家奇門排盤，各書起法不同 · 僅供民俗參考</div>
               </div>
             </div>
           </div>
@@ -2824,35 +2818,25 @@
 
     /* 六壬、奇門排盤在 lib/shushu.js；這裡只負責轉成畫面文字 */
     function computeQimen(date, dayGZ) {
-      // 日家：以日柱起盤，定局依節氣與符頭三元
-      const q = Shushu.qimen({
-        dayGan: dayGZ.gan, dayZhi: dayGZ.zhi, pillar: dayGZ, jieqi: getCurrentJieQiName(date)
-      });
-      const luckyMen = ["開", "休", "生"];
-      const lucky = LUOSHU_ORDER.filter((g) => luckyMen.includes(q.door[g]))
-        .map((g) => `${q.door[g]}門${GONG_DIR[g]}（${GONG_NAME[g]}）`);
+      const q = Shushu.qimenDay({ dayGan: dayGZ.gan, dayZhi: dayGZ.zhi, jieqi: getCurrentJieQiName(date) });
       const cells = LUOSHU_ORDER.map((g) => ({
-        gong: g,
         name: GONG_NAME[g],
         dir: GONG_DIR[g],
-        di: g === 5 ? q.di[5] : q.diAll(g).join(""),
-        tian: g === 5 ? "—" : q.tian[g].join(""),
-        star: g === 5 ? "天禽" : q.star[g],
-        men: q.door[g] || "中",
-        shen: q.shen[g] || "—",
-        isLucky: luckyMen.includes(q.door[g]),
+        star: q.star[g],
+        luck: q.luck[g],
+        men: q.door[g] || "",
+        isLucky: ["開", "休", "生"].includes(q.door[g]),
+        isBest: ["開", "休", "生"].includes(q.door[g]) && q.luck[g] === "吉",
         isCenter: g === 5
       }));
-      const dunLabel = q.yang ? "陽遁" : "陰遁";
       return {
-        juLabel: `${dunLabel}${q.ju}局 · ${q.yuan}元 · ${q.jieqi}`,
-        shiLabel: `${dayGZ.full}日（日家）`,
-        zhifu: `${q.dutyStar}（${q.xunYi}）→ ${GONG_NAME[q.fuGong]}`,
-        zhishi: `${q.dutyDoor}門 → ${GONG_NAME[q.shiGong]}`,
-        meta: `日旬${q.xunShou} · 符頭${q.fuTou} · 空亡${q.kong.join("")}`,
-        lucky: lucky.join("、"),
-        cells,
-        note: `日家拆補轉盤 · ${dunLabel}${q.ju}局 · 值符${q.dutyStar}值使${q.dutyDoor}門 · 以日干支起盤`
+        dunLabel: q.yang ? t("qmYang") : t("qmYin"),
+        taiYi: GONG_NAME[q.taiYi],
+        rest: GONG_NAME[q.restGong],
+        center: `${q.star[5]}（${q.luck[5]}）`,
+        lucky: cells.filter((c) => c.isLucky).map((c) => `${c.men}門${c.dir}（${c.star}${c.luck}）`).join("、"),
+        best: cells.filter((c) => c.isBest).map((c) => ({ dir: c.dir, men: c.men, star: c.star })),
+        cells
       };
     }
 
@@ -3866,24 +3850,19 @@
 
       // 奇門遁甲
       const qm = data.qimen;
-      document.getElementById("qmJu").textContent = qm.juLabel;
-      document.getElementById("qmShi").textContent = qm.shiLabel;
-      document.getElementById("qmZhifu").textContent = qm.zhifu;
-      document.getElementById("qmZhishi").textContent = qm.zhishi;
-      document.getElementById("qmMeta").textContent = qm.meta;
+      document.getElementById("qmDun").textContent = qm.dunLabel;
+      document.getElementById("qmCenter").textContent = qm.center;
+      document.getElementById("qmTaiYi").textContent = qm.taiYi;
+      document.getElementById("qmRest").textContent = qm.rest;
       document.getElementById("qmLucky").textContent = qm.lucky;
+      document.getElementById("qmBest").textContent = qm.best.map((b) => `${b.dir}（${b.men}門・${b.star}）`).join("、") || t("none");
       document.getElementById("qmBoard").innerHTML = qm.cells.map((c) => `
-        <div class="qm-cell${c.isLucky ? " lucky" : ""}${c.isCenter ? " center" : ""}">
+        <div class="qm-cell${c.isBest ? " lucky" : ""}${c.isCenter ? " center" : ""}">
           <div class="gong">${c.name} · ${c.dir}</div>
-          <div class="gods">${c.shen}</div>
-          <div class="gan-line">${c.tian}<span class="earth">/${c.di}</span></div>
-          <div class="star-door">
-            ${c.star}
-            · <span class="${c.isLucky ? "door-good" : ""}">${c.men}${c.men !== "中" && c.men !== "—" ? "門" : ""}</span>
-          </div>
+          <div class="gan-line">${c.star}<span class="earth"> ${c.luck}</span></div>
+          <div class="star-door"><span class="${c.isLucky ? "door-good" : ""}">${c.men ? `${c.men}門` : "—"}</span></div>
         </div>
       `).join("");
-      document.getElementById("qmNote").textContent = qm.note;
 
       const xj = fact ? fact.xj : { yy: [], y1: [], sp: [], j1: [], jj: [] };
       const tags = (both, one) => [
