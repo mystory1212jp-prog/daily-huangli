@@ -88,6 +88,38 @@ function loadPage() {
     }
   }
 
+  // 頭獎日錨點：幫身天干＋三合財局；以及月破必須排除
+  const tiers = async (key) => {
+    const { personals } = await page.computeDay(new Date(`${key}T12:00:00`));
+    return Object.fromEntries(personals.map((p) => [p.person.id, p.lottery.tier]));
+  };
+  eq("2027-04-27", "先生丙子日", (await tiers("2027-04-27")).p1985, "jackpot");
+  eq("2027-08-19", "太太庚午日", (await tiers("2027-08-19")).p1995, "jackpot");
+  eq("2027-01-03", "太太壬午日逢月破", (await tiers("2027-01-03")).p1995, "avoid");
+
+  // 六壬、奇門排盤：對照獨立引擎（其盤面已與 app.bazi.hk 核對）
+  const { Shushu } = ctx;
+  const samples = JSON.parse(read("tests/fixtures/shushu.json"));
+  for (const x of samples) {
+    const [dayGan, dayZhi] = x.day;
+    const at = `${x.day}日${x.hour}時`;
+    const lr = Shushu.liuren({ dayGan, dayZhi, hourZhi: x.hour, jieqi: x.jieqi });
+    eq(at, "三傳", lr.chuan.join(""), x.chuan);
+    eq(at, "天將", lr.chuan.map(lr.general).join(" "), x.jiang);
+    const qm = Shushu.qimen({ dayGan, dayZhi, pillar: Shushu.hourPillar(dayGan, x.hour), jieqi: x.jieqi });
+    const gongs = [1, 2, 3, 4, 6, 7, 8, 9];
+    eq(at, "奇門局", qm.ju, x.ju);
+    eq(at, "八門", gongs.map((g) => qm.door[g]).join(""), x.door);
+    eq(at, "九星", gongs.map((g) => qm.star[g]).join(""), x.star);
+    eq(at, "八神", gongs.map((g) => qm.shen[g]).join(""), x.shen);
+    eq(at, "天盤", gongs.map((g) => qm.tian[g].slice().sort().join("")).join(" "), x.tian);
+  }
+  const hourOf = async (key, id) =>
+    (await page.computeDay(new Date(`${key}T12:00:00`))).personals.find((p) => p.person.id === id).lottery.hour;
+  eq("2027-11-05", "先生三式同吉", (await hourOf("2027-11-05", "p1985")).agree, true);
+  eq("2027-02-20", "太太三式同吉", (await hourOf("2027-02-20", "p1995")).agree, true);
+  eq("2027-04-27", "先生三式未同吉", (await hourOf("2027-04-27", "p1985")).agree, false);
+
   console.log(`比對 ${count} 天，錯誤 ${errors.length}`);
   errors.slice(0, 20).forEach((e) => console.log("  ✗", e));
   process.exit(errors.length ? 1 : 0);

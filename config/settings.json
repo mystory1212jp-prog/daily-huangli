@@ -1,7 +1,7 @@
 {
   "dataYears": [2024, 2031],
   "scoring": {
-    "base": 48,
+    "base": 50,
     "relations": { "冲": -14, "合": 12, "害": -10, "刑": -8, "三合": 8, "自刑": -5, "三會": 4, "值": 4, "平": 1 },
     "jianchu": { "建": 2, "除": 3, "滿": 6, "平": 0, "定": 7, "執": 1, "破": -12, "危": -3, "成": 10, "收": 5, "開": 9, "閉": -8 },
     "xiYongHit": 8,
@@ -10,7 +10,23 @@
     "xiu": { "吉": 3, "凶": -3 },
     "siJueLi": -15
   },
-  "lottery": { "jackpotMin": 125, "buyMin": 64, "windowDays": 21 },
+  "lottery": {
+    "jackpotMin": 8,
+    "buyMin": 4,
+    "windowDays": 21,
+    "weights": {
+      "root": 1, "fullTrine": 4, "wealthBranch": 2, "hiddenPian": 1, "hiddenZheng": 0.7,
+      "monthHelps": 1, "monthWealth": 1, "void": -2, "clashNatal": -3, "suiPo": -2
+    },
+    "shushu": {
+      "hours": ["巳", "午", "未", "申", "酉"],
+      "agreeMin": 2,
+      "weights": {
+        "chuanCai": 2, "caiKong": -1, "qingLong": 1, "moCai": 1, "moXiong": -1, "mingCai": 1, "mingGui": -1, "yin": -1,
+        "shengKong": -2, "shengQi": 1, "shengXing": 1, "shengWang": 1, "shengWu": 2, "biHe": 1, "keWu": -1, "wuKong": -1, "shiKeKai": 1, "kaiKeShi": -1, "yangShi": 1, "yinShi": -1, "fuYin": -2
+      }
+    }
+  },
   "profiles": [
     {
       "id": "p1985",
@@ -22,9 +38,10 @@
       "genderLabel": "男",
       "xiao": "牛",
       "constellation": "處女座",
-      "xiYong": ["火", "土", "金"],
+      "xiYong": ["火", "土"],
       "jiYong": ["木", "水"],
-      "luckyColors": ["黃", "棕", "紅", "金"],
+      "helpStems": { "丙": 3, "丁": 2.5, "戊": 2, "己": 1.5 },
+      "luckyColors": ["紅", "黃", "棕"],
       "luckyNums": [5, 6, 8],
       "traitDo": "檢查細節、校對文件、優化流程",
       "traitDont": "完美主義過度苛責自己或他人",
@@ -42,9 +59,10 @@
       "genderLabel": "女",
       "xiao": "豬",
       "constellation": "天蠍座",
-      "xiYong": ["金", "水", "木"],
+      "xiYong": ["金", "水"],
       "jiYong": ["土", "火"],
-      "luckyColors": ["黑", "深藍", "金", "綠"],
+      "helpStems": { "辛": 3, "庚": 2.5, "壬": 2, "癸": 1.5 },
+      "luckyColors": ["白", "金", "黑", "深藍"],
       "luckyNums": [1, 3, 6],
       "traitDo": "深度思考、獨處充電、溫柔表達真心",
       "traitDont": "把情緒悶在心裡或過度猜疑",
