@@ -142,4 +142,4 @@ git push origin main
 
 - **埠被占用**：`make docker-up PORT=9080`
 - **節氣腳本失敗**：先 `make docker-build` 確保裝了 `lunar_python`
-- **改了 JS 仍舊畫面**：加瀏覽器強制重新整理，或升 `sw.js` 的 `CACHE` 版號後再 push
+- **改了 JS 仍舊畫面**：加瀏覽器強制重新整理，或跑 `make stamp` 更新 `sw.js` 版號後再 push

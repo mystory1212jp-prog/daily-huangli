@@ -2485,6 +2485,11 @@
       小寒: "丑", 大寒: "丑"
     };
 
+    /** 干支年（立春換年）：子、丑月落在 1 月～立春前，仍屬前一年 */
+    function ganZhiYear(year, month, monthZhi) {
+      return month <= 2 && (monthZhi === "子" || monthZhi === "丑") ? year - 1 : year;
+    }
+
     /** 月柱：以節氣月建為準（建除／青龍所依） */
     function getMonthGanZhi(year, month /*1-12 solar*/, dateOpt) {
       let zhi;
@@ -2496,7 +2501,7 @@
         zhi = DI_ZHI[month % 12];
       }
       // 五虎遁：甲己之年丙作首
-      const yearGanIndex = ((year - 4) % 10 + 10) % 10;
+      const yearGanIndex = ((ganZhiYear(year, month, zhi) - 4) % 10 + 10) % 10;
       const monthGanStart = [2, 4, 6, 8, 0, 2, 4, 6, 8, 0][yearGanIndex]; // 寅月天干
       // 寅=0 … 丑=11
       const monthOrder = (DI_ZHI.indexOf(zhi) - 2 + 12) % 12;
@@ -3588,49 +3593,16 @@
     }
 
     /* ========== 個人檔（可多人）========== */
-    // baziLocked：與 lunar_python EightChar 精算對齊（勿用心算改柱）
-    const PERSONS = [
-      {
-        id: "p1985",
-        birthSolar: "1985-08-28",
-        birthHour: "辰", // 陽曆 1985.08.28 辰時
-        label: "1985.08.28",
-        gender: "male",
-        genderLabel: "男",
-        xiao: "牛",
-        constellation: "處女座",
-        preferWx: ["土", "火", "金"],
-        avoidWx: ["木", "水"],
-        luckyColors: ["黃", "棕", "紅", "金"],
-        luckyNums: [5, 6, 8],
-        titleHint: "乙丑牛 · 處女座",
-        traitDo: "檢查細節、校對文件、優化流程",
-        traitDont: "完美主義過度苛責自己或他人",
-        wxTone: "乙丑土氣",
-        summaryTone: "處女座",
-        baziLocked: { year: "乙丑", month: "甲申", day: "己亥", time: "戊辰" }
-      },
-      {
-        id: "p1995",
-        birthSolar: "1995-11-08",
-        birthHour: "寅", // 陽曆 1995.11.08 寅時
-        label: "1995.11.08",
-        gender: "female",
-        genderLabel: "女",
-        xiao: "豬",
-        constellation: "天蠍座",
-        preferWx: ["水", "金", "木"],
-        avoidWx: ["土", "火"],
-        luckyColors: ["黑", "深藍", "金", "綠"],
-        luckyNums: [1, 3, 6],
-        titleHint: "乙亥豬 · 天蠍座 · 女",
-        traitDo: "深度思考、獨處充電、溫柔表達真心",
-        traitDont: "把情緒悶在心裡或過度猜疑",
-        wxTone: "乙亥水氣",
-        summaryTone: "天蠍座",
-        baziLocked: { year: "乙亥", month: "丙戌", day: "癸卯", time: "甲寅" }
-      }
-    ];
+    // 設定唯一來源：config/settings.json → 建置寫入 lib/personal-system.js（勿在此手改）
+    const PERSONS = PERSONAL_SYSTEM.bazi.profiles.map((p) => ({
+      ...p,
+      birthSolar: p.solar,
+      birthHour: p.birthHourZhi,
+      preferWx: p.xiYong,
+      avoidWx: p.jiYong,
+      baziLocked: { year: p.year, month: p.month, day: p.day, time: p.time }
+    }));
+    const LOTTERY = PERSONAL_SYSTEM.lottery;
 
     function parsePillar(full) {
       if (!full || full.length < 2) return null;
@@ -3870,15 +3842,10 @@
       const m = date.getMonth() + 1;
       const d = date.getDate();
       const noon = new Date(y, m - 1, d, 12, 0, 0, 0);
-      const lunar = solarToLunar(noon);
-      let yearGZ = getYearGanZhi(lunar.year);
-      // 立春前仍屬前一年干支：若當前節氣為小寒／大寒，年柱退一年
       const jq = (window.HuangliEngine && HuangliEngine.currentJieQiName)
         ? HuangliEngine.currentJieQiName(y, m, d)
         : getCurrentJieQiName(noon);
-      if (jq === "小寒" || jq === "大寒") {
-        yearGZ = getYearGanZhi(lunar.year - 1);
-      }
+      const yearGZ = getYearGanZhi(ganZhiYear(y, m, JIEQI_TO_YUEJIAN[jq]));
       let monthGZ = getMonthGanZhi(y, m, noon);
       if (window.HuangliEngine && HuangliEngine.yueJian && jq) {
         const zhi = HuangliEngine.yueJian(jq);
@@ -4405,7 +4372,7 @@
     /**
      * 個人化樂透／頭獎日（民俗偏財擇日，非中獎保證）
      * 以兩人喜用／忌神校準：財星若為忌神，偏財日反減分；
-     * 比劫帮身、印星生身、金匱、合日、滿成開才疊加頭獎。
+     * 比劫幫身、印星生身、金匱、合日、滿成開才疊加頭獎。
      */
     function computeLotteryDay(ctx) {
       const {
@@ -4462,7 +4429,7 @@
         score += 14;
       }
       if (canCarry) {
-        reasons.push(isJa ? "比劫が身を助け財を任せる" : "比劫帮身，較能任財");
+        reasons.push(isJa ? "比劫が身を助け財を任せる" : "比劫幫身，較能任財");
         score += 16;
       } else if (yinHelp) {
         reasons.push(isJa ? "印星が身を生む" : "印星生身，氣場得助");
@@ -4549,15 +4516,16 @@
         score -= 8;
       }
 
-      score = Math.max(8, Math.min(99, Math.round(score)));
+      const rawScore = Math.round(score); // 分級用未封頂分數，否則好日子全擠在 99 分
+      score = Math.max(8, Math.min(99, rawScore));
 
       const hardNo = siJueLi || ["破", "閉"].includes(jianchu) || hasChongHai || caiIsJi
         || (blocks.length >= 3);
       const canJackpot = xiYongHit || canCarry || yinHelp || qlName === "金匱";
       let tier = "avoid";
-      if (!hardNo && score >= 80 && reasons.length >= 3 && canJackpot) {
+      if (!hardNo && rawScore >= LOTTERY.jackpotMin && reasons.length >= 3 && canJackpot) {
         tier = "jackpot";
-      } else if (!hardNo && score >= 64 && reasons.length >= 2) {
+      } else if (!hardNo && score >= LOTTERY.buyMin && reasons.length >= 2) {
         tier = "buy";
       } else if (!hardNo && score >= 60 && (canCarry || yinHelp || shiShangXi)) {
         tier = "buy";
@@ -4588,6 +4556,7 @@
       return {
         tier,
         score,
+        rawScore,
         title: titles[tier],
         kicker: kickers[tier],
         tip: tip[tier],
@@ -4911,7 +4880,7 @@
         const jq = HuangliEngine.currentJieQiName(y, m, d);
         if (jq) {
           const zhi = HuangliEngine.yueJian(jq);
-          const yearGanIndex = ((y - 4) % 10 + 10) % 10;
+          const yearGanIndex = ((ganZhiYear(y, m, zhi) - 4) % 10 + 10) % 10;
           const monthGanStart = [2, 4, 6, 8, 0, 2, 4, 6, 8, 0][yearGanIndex];
           const monthOrder = (DI_ZHI.indexOf(zhi) - 2 + 12) % 12;
           const gan = TIAN_GAN[(monthGanStart + monthOrder) % 10];
@@ -5133,7 +5102,7 @@
       `;
     }
 
-    function scanLotteryWindow(fromDate, days) {
+    async function scanLotteryWindow(fromDate, days) {
       const start = new Date(fromDate);
       start.setHours(12, 0, 0, 0);
       const byPerson = PERSONS.map((p) => ({
@@ -5145,8 +5114,8 @@
       for (let i = 0; i < days; i++) {
         const d = new Date(start);
         d.setDate(start.getDate() + i);
-        const al = computeAlmanac(d);
-        (al.personals || []).forEach((pers) => {
+        const { personals } = await computeDay(d);
+        personals.forEach((pers) => {
           const lot = pers.lottery;
           if (!lot || (lot.tier !== "jackpot" && lot.tier !== "buy")) return;
           const row = byPerson.find((x) => x.id === pers.person.id);
@@ -5162,7 +5131,7 @@
       return byPerson;
     }
 
-    function renderLotteryTop(date, personals) {
+    async function renderLotteryTop(date, personals, isStale) {
       const box = document.getElementById("lotteryTop");
       const todayEl = document.getElementById("lotteryTopToday");
       const daysEl = document.getElementById("lotteryTopDays");
@@ -5198,7 +5167,8 @@
         </div>
       `).join("");
 
-      const upcoming = scanLotteryWindow(date, 21);
+      const upcoming = await scanLotteryWindow(date, LOTTERY.windowDays);
+      if (isStale()) return;
       const chips = [];
       upcoming.forEach((row) => {
         row.days.forEach((d) => {
@@ -5238,7 +5208,7 @@
           const relation = relMain
             ? {
                 key: relMain.type,
-                natalZhi: base.relation && base.relation.natalZhi,
+                natalZhi: relMain.natalZhi || "",
                 pillar: relMain.pillar,
                 label: relMain.detail
                   ? `${relMain.pillar && relMain.pillar !== "-" ? relMain.pillar + "柱 · " : ""}${relMain.detail}`
@@ -5346,9 +5316,7 @@
             engineSource: eng.source || "lunar_python+mapping-db",
             llmPayload: eng.llmPayload || null,
             relationPlain: relationPlainText(
-              Object.assign({}, relation || base.relation || {}, {
-                natalZhi: (base.relation && base.relation.natalZhi) || ""
-              }),
+              relation || base.relation || {},
               (detP.flowDay && detP.flowDay[1]) || ""
             ) || base.relationPlain,
             lottery: computeLotteryDay({
@@ -5404,7 +5372,8 @@
       bodyEl.innerHTML = JieqiYangsheng.renderHtml(pack);
     }
 
-    async function render(date) {
+    /** 單日完整結果：畫面卡片與彩券看板共用 */
+    async function computeDay(date) {
       let data = computeAlmanac(date);
       // 開源資料庫＋天時引擎：強化每日分析／兩人運勢（配合節氣旺衰、十神喜用）
       if (window.HuangliEngine && typeof HuangliEngine.enhanceAlmanac === "function") {
@@ -5420,6 +5389,17 @@
       } catch (err) {
         console.warn("personal enrich failed", err);
       }
+      return data;
+    }
+
+    let renderSeq = 0;
+    async function render(date) {
+      // 快速連按換日時，只讓最後一次的結果上畫面
+      const seq = ++renderSeq;
+      const isStale = () => seq !== renderSeq;
+      date = new Date(date);
+      const data = await computeDay(date);
+      if (isStale()) return;
       document.getElementById("weekday").textContent = data.weekday;
       document.getElementById("solarDate").textContent = data.solar;
       document.getElementById("lunarDate").textContent = data.lunar;
@@ -5552,9 +5532,9 @@
       document.getElementById("personalList").innerHTML =
         data.personals.map(renderPersonCard).join("");
 
-      renderLotteryTop(date, data.personals);
-
       document.getElementById("datePicker").value = toDateKey(date);
+
+      await renderLotteryTop(date, data.personals, isStale);
     }
 
     /* ========== 互動 ========== */
@@ -5638,10 +5618,40 @@
 
     render(current);
 
+    /* 主畫面 App 常駐背景：跨日後回到畫面時，若原本看的是「今天」就自動換到新的今天 */
+    let knownToday = toDateKey(new Date());
+    function rollToToday() {
+      const today = toDateKey(new Date());
+      if (document.hidden || today === knownToday) return;
+      const wasOnToday = toDateKey(current) === knownToday;
+      knownToday = today;
+      if (!wasOnToday) return;
+      current = new Date();
+      current.setHours(12, 0, 0, 0);
+      render(current);
+    }
+    document.addEventListener("visibilitychange", rollToToday);
+    window.addEventListener("pageshow", rollToToday);
+    setInterval(rollToToday, 60000);
+
     /* ========== PWA / iPhone 安裝提示 ========== */
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js").then((reg) => {
+          // 從背景喚醒時也檢查新版
+          document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) reg.update().catch(() => {});
+          });
+        }).catch(() => {});
+        // 新版接手後重新載入一次，不必手動關掉重開
+        if (navigator.serviceWorker.controller) {
+          let reloaded = false;
+          navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (reloaded) return;
+            reloaded = true;
+            location.reload();
+          });
+        }
       });
     }
 

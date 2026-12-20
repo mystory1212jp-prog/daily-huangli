@@ -1,13 +1,16 @@
 {
-  "total_bytes": 4325540,
-  "total_MB": 4.125,
+  "total_bytes": 7489808,
+  "total_MB": 7.143,
   "under_500MB": true,
   "daily_files": {
-    "daily-facts-2024.json": 805264,
-    "daily-facts-2025.json": 806396,
-    "daily-facts-2026.json": 808791,
-    "daily-facts-2027.json": 811199,
-    "daily-facts-2028.json": 810945
+    "daily-facts-2024.json": 899600,
+    "daily-facts-2025.json": 900244,
+    "daily-facts-2026.json": 903027,
+    "daily-facts-2027.json": 905060,
+    "daily-facts-2028.json": 905406,
+    "daily-facts-2029.json": 897958,
+    "daily-facts-2030.json": 891511,
+    "daily-facts-2031.json": 888992
   },
   "profiles": [
     "p1985 乙丑 甲申 己亥 戊辰",

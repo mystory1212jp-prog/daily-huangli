@@ -23,6 +23,8 @@ from lunar_python.util import LunarUtil
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 LIB = ROOT / "lib"
+SETTINGS = json.loads((ROOT / "config" / "settings.json").read_text(encoding="utf-8"))
+SCORING = SETTINGS["scoring"]
 DATA.mkdir(exist_ok=True)
 LIB.mkdir(exist_ok=True)
 
@@ -94,6 +96,18 @@ S2T = str.maketrans({
 })
 
 
+FIXUPS = {
+    "納採": "納采", "掃捨": "掃舍", "理發": "理髮", "天後": "天后", "餘事勿取": "餘事勿取",
+    "馀事勿取": "餘事勿取",
+}
+
+# 傳統黃曆用語補齊（宜忌、神煞、彭祖百忌、納音）
+S2T.update(str.maketrans(
+    "剃头疮鸟将丑见临树离户饰垣墙学专风厌参寿帐击废穷圣头提难挂匾摇仓愿贼娄张归宝问卜祸寝尝织买户田并游两涧炉杨药气续毕死浆养网轸阵庙桥颠针钗钏长问错佣霹雳火余灯冈颠发绝酱触闭护后继强敌饮",
+    "剃頭瘡鳥將丑見臨樹離戶飾垣牆學專風厭參壽帳擊廢窮聖頭提難掛匾搖倉願賊婁張歸寶問卜禍寢嘗織買戶田並遊兩澗爐楊藥氣續畢死漿養網軫陣廟橋顛針釵釧長問錯傭霹靂火餘燈岡顛發絕醬觸閉護後繼強敵飲"))
+S2T.update(str.maketrans("单蜡带还乡肠鸡猪纯", "單蠟帶還鄉腸雞豬純"))
+
+
 def to_trad(s: str) -> str:
     if not s:
         return s
@@ -145,42 +159,51 @@ def to_trad(s: str) -> str:
     out = s
     for a, b in multi.items():
         out = out.replace(a, b)
-    return out.translate(S2T)
+    out = out.translate(S2T)
+    # 單字表無法判斷語境的詞，最後校正
+    for a, b in FIXUPS.items():
+        out = out.replace(a, b)
+    return out
 
 
 def trad_list(xs) -> list:
     return [to_trad(x) if isinstance(x, str) else x for x in (xs or [])]
 
 
+SANHE_GROUPS = [{"申", "子", "辰"}, {"亥", "卯", "未"}, {"寅", "午", "戌"}, {"巳", "酉", "丑"}]
+SANHUI_GROUPS = [{"寅", "卯", "辰"}, {"巳", "午", "未"}, {"申", "酉", "戌"}, {"亥", "子", "丑"}]
+
+
 def zhi_relations(my_zhi: str, day_zhi: str) -> list[dict]:
+    """本命一支與流日支的關係；分數取自 config/settings.json。"""
+    pts = SCORING["relations"]
     rels = []
+
+    def add(kind: str, detail: str) -> None:
+        rels.append({"type": kind, "detail": detail, "score": pts[kind]})
+
+    def same_group(groups) -> bool:
+        return my_zhi != day_zhi and any(my_zhi in g and day_zhi in g for g in groups)
+
     if my_zhi == day_zhi:
-        rels.append({"type": "值", "detail": f"日支同本命{my_zhi}", "score": 4})
+        add("值", f"日支同本命{my_zhi}")
     if CHONG.get(my_zhi) == day_zhi:
-        rels.append({"type": "冲", "detail": f"{my_zhi}冲{day_zhi}", "score": -14})
+        add("冲", f"{my_zhi}冲{day_zhi}")
     if LIUHE.get(my_zhi) == day_zhi:
-        rels.append({"type": "合", "detail": f"{my_zhi}合{day_zhi}", "score": 12})
+        add("合", f"{my_zhi}合{day_zhi}")
     if LIUHAI.get(my_zhi) == day_zhi:
-        rels.append({"type": "害", "detail": f"{my_zhi}害{day_zhi}", "score": -10})
-    for g in SANXING_GROUPS:
-        if my_zhi in g and day_zhi in g and my_zhi != day_zhi:
-            rels.append({"type": "刑", "detail": f"{my_zhi}与{day_zhi}相刑", "score": -8})
-            break
+        add("害", f"{my_zhi}害{day_zhi}")
+    if same_group(SANHE_GROUPS):
+        add("三合", f"{my_zhi}與{day_zhi}三合")
+    if same_group(SANXING_GROUPS):
+        add("刑", f"{my_zhi}與{day_zhi}相刑")
     if my_zhi in ZIXING and my_zhi == day_zhi:
-        rels.append({"type": "自刑", "detail": f"{my_zhi}自刑", "score": -5})
-    sanhui = [
-        {"寅", "卯", "辰"},
-        {"巳", "午", "未"},
-        {"申", "酉", "戌"},
-        {"亥", "子", "丑"},
-    ]
-    for g in sanhui:
-        if my_zhi in g and day_zhi in g and my_zhi != day_zhi:
-            if not any(r["type"] == "合" for r in rels):
-                rels.append({"type": "三會", "detail": f"{my_zhi}與{day_zhi}三會", "score": 10})
-            break
+        add("自刑", f"{my_zhi}自刑")
+    # 僅兩支同方、未成全局，力量弱；已有其他關係時不重複計
+    if not rels and same_group(SANHUI_GROUPS):
+        add("三會", f"{my_zhi}與{day_zhi}三會")
     if not rels:
-        rels.append({"type": "平", "detail": "无明显刑冲合害", "score": 1})
+        add("平", "無明顯刑冲合害")
     return rels
 
 
@@ -204,8 +227,8 @@ def build_mapping_db() -> dict:
                 "work": ["分工對齊", "開源社群交流", "pair programming"],
                 "life": ["與友人聚會", "運動結伴"],
                 "caution": ["控制衝動消費（如升級硬體）", "避免與同事搶功"],
-                "pattern": "同黨帮身。人多好辦事，也容易搶功、意氣消費。宜分工，忌硬比。",
-                "lotteryHint": "帮身較能任財，可小注；若再遇冲害則改日。",
+                "pattern": "同黨幫身。人多好辦事，也容易搶功、意氣消費。宜分工，忌硬比。",
+                "lotteryHint": "幫身較能任財，可小注；若再遇冲害則改日。",
             },
             "劫財": {
                 "themes": ["資源爭奪", "破財風險", "衝動"],
@@ -461,34 +484,16 @@ def compute_bazi(solar_ymd: str, hour: int, minute: int = 0) -> dict:
 
 
 def build_personal_bazi() -> dict:
-    # 辰時取 8:00，寅時取 4:00
-    p1985 = compute_bazi("1985-08-28", 8)
-    p1985.update({
-        "id": "p1985",
-        "label": "1985.08.28",
-        "birthHourZhi": "辰",
-        "gender": "male",
-        "genderLabel": "男",
-        "xiao": "牛",
-        "xiYong": ["火", "土", "金"],
-        "jiYong": ["木", "水"],
-        "luckyColors": ["黃", "棕", "紅", "金"],
-        "constellation": "處女座",
-    })
-    p1995 = compute_bazi("1995-11-08", 4)
-    p1995.update({
-        "id": "p1995",
-        "label": "1995.11.08",
-        "birthHourZhi": "寅",
-        "gender": "female",
-        "genderLabel": "女",
-        "xiao": "豬",
-        "xiYong": ["金", "水", "木"],
-        "jiYong": ["土", "火"],
-        "luckyColors": ["黑", "深藍", "金", "綠"],
-        "constellation": "天蠍座",
-    })
-    return {"profiles": [p1985, p1995], "source": "lunar_python EightChar"}
+    """命主設定唯一來源：config/settings.json；四柱由 lunar_python 精算。"""
+    profiles = []
+    for cfg in SETTINGS["profiles"]:
+        prof = compute_bazi(cfg["solar"], cfg["hour"])
+        got = [prof["year"], prof["month"], prof["day"], prof["time"]]
+        if got != cfg["expectedBazi"]:
+            raise SystemExit(f"{cfg['id']} 四柱不符：{got} != {cfg['expectedBazi']}")
+        prof.update({k: v for k, v in cfg.items() if k != "expectedBazi"})
+        profiles.append(prof)
+    return {"profiles": profiles, "source": "lunar_python EightChar"}
 
 
 def day_fact(y: int, m: int, d: int) -> dict:
@@ -538,8 +543,8 @@ def day_fact(y: int, m: int, d: int) -> dict:
 
     return {
         "date": f"{y:04d}-{m:02d}-{d:02d}",
-        "yearGZ": to_trad(l.getYearInGanZhiExact()),
-        "monthGZ": to_trad(l.getMonthInGanZhiExact()),
+        "yearGZ": to_trad(l.getYearInGanZhiByLiChun()),
+        "monthGZ": to_trad(l.getMonthInGanZhi()),
         "dayGZ": to_trad(l.getDayInGanZhi()),
         "dayGan": to_trad(l.getDayGan()),
         "dayZhi": to_trad(l.getDayZhi()),
@@ -589,9 +594,11 @@ def personal_day_payload(profile: dict, fact: dict) -> dict:
                     **r,
                     "detail": to_trad(r["detail"]),
                     "pillar": name,
+                    "natalZhi": z,
                 })
+    rels.sort(key=lambda r: -abs(r["score"]))  # 影響最大的關係排最前（卡片主標）
     if not rels:
-        rels = [{"type": "平", "detail": "四柱與日支無明顯刑冲合害", "score": 1, "pillar": "-"}]
+        rels = [{"type": "平", "detail": "四柱與日支無明顯刑冲合害", "score": SCORING["relations"]["平"], "pillar": "-"}]
 
     rel_score = sum(r["score"] for r in rels)
     # 喜用
@@ -601,19 +608,14 @@ def personal_day_payload(profile: dict, fact: dict) -> dict:
 
     # 建除分
     jx = fact["zhiXing"]
-    jianchu_score = {
-        "建": 2, "除": 3, "滿": 6, "平": 0, "定": 7, "執": 1,
-        "破": -12, "危": -3, "成": 10, "收": 5, "開": 9, "閉": -8,
-    }.get(jx, 0)
-
-    ts_score = fact.get("tianShenLuck") == "吉"
-    xiu_score = 3 if fact.get("xiuLuck") == "吉" else (-3 if fact.get("xiuLuck") == "凶" else 0)
-
-    total = 55 + rel_score + jianchu_score + (8 if xi_hit else 0) + (-10 if ji_hit else 0)
-    total += 5 if ts_score else -4
-    total += xiu_score
-    if fact.get("siJueLi"):
-        total -= 15
+    total = (
+        SCORING["base"] + rel_score + SCORING["jianchu"].get(jx, 0)
+        + (SCORING["xiYongHit"] if xi_hit else 0)
+        + (SCORING["jiYongHit"] if ji_hit else 0)
+        + SCORING["tianShen"]["吉" if fact.get("tianShenLuck") == "吉" else "凶"]
+        + SCORING["xiu"].get(fact.get("xiuLuck"), 0)
+        + (SCORING["siJueLi"] if fact.get("siJueLi") else 0)
+    )
     total = max(15, min(96, int(total)))
 
     # 結構化輸出（給語意層／未來 Batch LLM）
@@ -677,7 +679,8 @@ def write_personal_system_js(mapping: dict, bazi: dict):
     payload = {
         "mapping": mapping,
         "bazi": bazi,
-        "dailyFactsYears": list(range(2024, 2029)),
+        "dailyFactsYears": list(range(SETTINGS["dataYears"][0], SETTINGS["dataYears"][1] + 1)),
+        "lottery": SETTINGS["lottery"],
         "dailyFactsPath": "data/daily-facts-{year}.json",
     }
     path = LIB / "personal-system.js"
@@ -696,6 +699,7 @@ def write_personal_system_js(mapping: dict, bazi: dict):
 
   async function loadDay(dateStr){
     const y = dateStr.slice(0,4);
+    if(!PS.dailyFactsYears.includes(Number(y))) return null;
     if(!cache[y]){
       const url = PS.dailyFactsPath.replace("{year}", y);
       const res = await fetch(url);
@@ -832,8 +836,9 @@ def main():
         json.dump(bazi, f, ensure_ascii=False, indent=2)
     print(json.dumps(bazi["profiles"], ensure_ascii=False, indent=2)[:800])
 
-    print("Building daily facts 2024-2028 (deterministic)...")
-    sizes = build_daily_years(2024, 2028, bazi["profiles"])
+    y0, y1 = SETTINGS["dataYears"]
+    print(f"Building daily facts {y0}-{y1} (deterministic)...")
+    sizes = build_daily_years(y0, y1, bazi["profiles"])
 
     print("Writing personal-system.js ...")
     write_personal_system_js(mapping, bazi)

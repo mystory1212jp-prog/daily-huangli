@@ -65,6 +65,7 @@ jobs:
               python scripts/build_db.py
               python scripts/build_personal_system.py
               python scripts/embed_jieqi_yangsheng.py
+              python scripts/stamp_sw.py
             '
 
       - name: Verify calendar & fortunes
@@ -72,19 +73,11 @@ jobs:
           docker run --rm -v "$PWD:/app" -w /app daily-huangli-tools:ci \
             python scripts/verify_calendar.py
 
+      - name: Verify page logic against daily facts
+        run: node tests/verify_page.js
+
       - name: Stage static site only
-        run: |
-          rm -rf _site
-          mkdir -p _site
-          # 僅 Pages 需要的檔（不含 Docker／scripts 原始碼）
-          cp -a index.html sw.js manifest.webmanifest .nojekyll _site/
-          cp -a lib icons data _site/
-          # 可選說明頁
-          if [ -f IPHONE安裝說明.md ]; then cp "IPHONE安裝說明.md" _site/ || true; fi
-          # 禁止把 .git 等帶進站台
-          find _site -name '.DS_Store' -delete
-          echo "Staged files:" && find _site -type f | wc -l
-          du -sh _site
+        run: bash scripts/stage_site.sh
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')

@@ -1,0 +1,56 @@
+{
+  "dataYears": [2024, 2031],
+  "scoring": {
+    "base": 48,
+    "relations": { "冲": -14, "合": 12, "害": -10, "刑": -8, "三合": 8, "自刑": -5, "三會": 4, "值": 4, "平": 1 },
+    "jianchu": { "建": 2, "除": 3, "滿": 6, "平": 0, "定": 7, "執": 1, "破": -12, "危": -3, "成": 10, "收": 5, "開": 9, "閉": -8 },
+    "xiYongHit": 8,
+    "jiYongHit": -10,
+    "tianShen": { "吉": 5, "凶": -4 },
+    "xiu": { "吉": 3, "凶": -3 },
+    "siJueLi": -15
+  },
+  "lottery": { "jackpotMin": 125, "buyMin": 64, "windowDays": 21 },
+  "profiles": [
+    {
+      "id": "p1985",
+      "label": "1985.08.28",
+      "solar": "1985-08-28",
+      "hour": 8,
+      "birthHourZhi": "辰",
+      "gender": "male",
+      "genderLabel": "男",
+      "xiao": "牛",
+      "constellation": "處女座",
+      "xiYong": ["火", "土", "金"],
+      "jiYong": ["木", "水"],
+      "luckyColors": ["黃", "棕", "紅", "金"],
+      "luckyNums": [5, 6, 8],
+      "traitDo": "檢查細節、校對文件、優化流程",
+      "traitDont": "完美主義過度苛責自己或他人",
+      "wxTone": "乙丑土氣",
+      "summaryTone": "處女座",
+      "expectedBazi": ["乙丑", "甲申", "己亥", "戊辰"]
+    },
+    {
+      "id": "p1995",
+      "label": "1995.11.08",
+      "solar": "1995-11-08",
+      "hour": 4,
+      "birthHourZhi": "寅",
+      "gender": "female",
+      "genderLabel": "女",
+      "xiao": "豬",
+      "constellation": "天蠍座",
+      "xiYong": ["金", "水", "木"],
+      "jiYong": ["土", "火"],
+      "luckyColors": ["黑", "深藍", "金", "綠"],
+      "luckyNums": [1, 3, 6],
+      "traitDo": "深度思考、獨處充電、溫柔表達真心",
+      "traitDont": "把情緒悶在心裡或過度猜疑",
+      "wxTone": "乙亥水氣",
+      "summaryTone": "天蠍座",
+      "expectedBazi": ["乙亥", "丙戌", "癸卯", "甲寅"]
+    }
+  ]
+}

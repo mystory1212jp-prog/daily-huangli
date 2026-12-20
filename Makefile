@@ -4,12 +4,16 @@
 PORT ?= 8765
 export HUANGLI_PORT := $(PORT)
 
-.PHONY: help docker-build docker-up docker-down docker-logs docker-shell \
+.PHONY: help rebuild stamp test docker-build docker-up docker-down docker-logs docker-shell \
 	docker-rebuild-db docker-rebuild-personal docker-rebuild-all \
 	docker-test docker-ps status docker-stage
 
 help:
 	@echo "每日黃曆 Docker 指令"
+	@echo ""
+	@echo "  make rebuild                改設定後重建全部資料（含 sw.js 版號）"
+	@echo "  make stamp                  只改 index.html／lib 時更新 sw.js 版號"
+	@echo "  make test                   全部檢驗"
 	@echo ""
 	@echo "  make docker-build           建置 web + tools 映像"
 	@echo "  make docker-up              啟動預覽 http://localhost:$(PORT)"
@@ -24,6 +28,20 @@ help:
 	@echo "上傳 GitHub（在主機或 tools 內皆可）："
 	@echo "  git add -A && git commit -m '...' && git push origin main"
 	@echo "GitHub Pages 會自動部署靜態檔，無需 Docker 在線上執行。"
+
+# ---------- 日常維護（本機 Python + Node，不需 Docker）----------
+rebuild:
+	python3 scripts/build_db.py
+	python3 scripts/build_personal_system.py
+	python3 scripts/embed_jieqi_yangsheng.py
+	python3 scripts/stamp_sw.py
+
+stamp:
+	python3 scripts/stamp_sw.py
+
+test:
+	python3 scripts/verify_calendar.py
+	node tests/verify_page.js
 
 docker-build:
 	docker compose build web
@@ -52,6 +70,7 @@ docker-rebuild-jieqi:
 	docker compose --profile tools run --rm tools python scripts/embed_jieqi_yangsheng.py
 
 docker-rebuild-all: docker-rebuild-db docker-rebuild-personal docker-rebuild-jieqi
+	docker compose --profile tools run --rm tools python scripts/stamp_sw.py
 	@echo "全部資料已重建（寫回本機 ./data ./lib）"
 
 docker-test:

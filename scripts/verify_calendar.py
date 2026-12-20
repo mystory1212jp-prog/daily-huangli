@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +18,7 @@ def main() -> int:
     def check(cond: bool, msg: str) -> None:
         (ok if cond else errors).append(msg)
 
+    settings = json.loads((ROOT / "config" / "settings.json").read_text(encoding="utf-8"))
     db_path = ROOT / "data" / "core-db.json"
     check(db_path.is_file(), f"core-db exists: {db_path}")
     db = json.loads(db_path.read_text(encoding="utf-8"))
@@ -41,14 +42,42 @@ def main() -> int:
             ec = Solar.fromYmdHms(y, m, d, hour, 0, 0).getLunar().getEightChar()
             return ec.getYear(), ec.getMonth(), ec.getDay(), ec.getTime()
 
-        check(
-            pillars("1985-08-28", 8) == ("乙丑", "甲申", "己亥", "戊辰"),
-            "bazi 1985 乙丑甲申己亥戊辰",
-        )
-        check(
-            pillars("1995-11-08", 4) == ("乙亥", "丙戌", "癸卯", "甲寅"),
-            "bazi 1995 乙亥丙戌癸卯甲寅",
-        )
+        for prof in settings["profiles"]:
+            got = pillars(prof["solar"], prof["hour"])
+            check(list(got) == prof["expectedBazi"], f"bazi {prof['id']} {''.join(got)}")
+
+    # 建置產物必須與設定一致（防止改了設定卻忘記重建）
+    bazi = json.loads((ROOT / "data" / "personal-bazi.json").read_text(encoding="utf-8"))
+    for cfg, built in zip(settings["profiles"], bazi["profiles"], strict=True):
+        stale = [k for k, v in cfg.items() if k != "expectedBazi" and built.get(k) != v]
+        check(not stale, f"{cfg['id']} 設定已重建 {stale or ''}")
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from build_personal_system import S2T, day_fact, personal_day_payload
+    from stamp_sw import main as check_stamp
+
+    y0, y1 = settings["dataYears"]
+    simplified = {chr(k) for k, v in S2T.items() if chr(k).translate(S2T) != chr(k)} - set("后采谷舍")
+    for y in range(y0, y1 + 1):
+        path = ROOT / "data" / f"daily-facts-{y}.json"
+        check(path.is_file(), f"daily-facts-{y}.json exists")
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        left = sorted(simplified & set(text))
+        check(not left, f"{y} 無殘留簡體字 {''.join(left)}")
+        # 每月抽一天重算，確認檔案是用目前規則與權重產生
+        days = json.loads(text)
+        for m in range(1, 13):
+            fact = day_fact(y, m, 15)
+            want = {p["id"]: personal_day_payload(p, fact) for p in bazi["profiles"]}
+            if days[fact["date"]] != {"fact": fact, "personals": want}:
+                errors.append(f"{fact['date']} 日課與目前規則不符，請重建")
+    if y1 - date.today().year < 2:
+        print(f"WARN 日課資料只到 {y1} 年，請調高 config/settings.json 的 dataYears 後重建")
+
+    sys.argv.append("--check")
+    check(check_stamp() == 0, "sw.js VERSION 與內容一致")
 
     facts_path = ROOT / "data" / "daily-facts-2026.json"
     check(facts_path.is_file(), "daily-facts-2026.json exists")

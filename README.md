@@ -53,7 +53,7 @@ python3 -m http.server 8765
 - 每日分析與行動方案
 - **節氣養生提醒**（二十四節氣：重點／飲食／起居／情志／本草參考；交節日標「今日交節」；中日雙語）
 - **日文介面切換**（右上角；`localStorage` 記憶；`lib/i18n.js`）
-- PWA 離線快取（含 2024–2028 日課精算檔）
+- PWA 離線快取（今年與明年日課自動預載；資料涵蓋 2024–2031）
 
 ## 資料庫重建
 
@@ -63,12 +63,11 @@ make docker-rebuild-all
 
 # 或本機 Python
 pip3 install -r requirements.txt
-python3 scripts/build_db.py              # core-db + huangli-db.js（節氣＝lunar_python 精算）
-python3 scripts/build_personal_system.py # mapping-db + personal-bazi + daily-facts-YYYY + personal-system.js
-python3 scripts/verify_calendar.py       # 快速檢驗
+make rebuild   # 依 config/settings.json 重建全部資料並更新 sw.js 版號
+make test      # 曆法、設定、頁面計算逐日對照
 ```
 
-體積約 **4 MB**，遠低於 500 MB。
+體積約 **7 MB**，遠低於 500 MB。
 
 ## 上傳 GitHub Pages
 

@@ -365,65 +365,16 @@ def build_liuren_tables():
 
 
 def build_personal_profiles():
-    """兩位命主：八字要點＋喜用＋與流日互動權重（開源子平規則）。"""
-    # 1985-08-28 辰時 → 己亥日 戊辰時；年乙丑（立春後）
-    # 1995-11-08 寅時 → 癸卯日 甲寅時；年乙亥
+    """命主設定取自 config/settings.json，日主等由 lunar_python 推得。"""
+    from build_personal_system import build_personal_bazi
+
     return {
-        "profiles": [
-            {
-                "id": "p1985",
-                "label": "1985.08.28",
-                "birthSolar": "1985-08-28",
-                "birthHour": "辰",
-                "gender": "male",
-                "genderLabel": "男",
-                "dayMaster": "己",
-                "dayMasterWx": "土",
-                "yearZhi": "丑",
-                "yearGan": "乙",
-                "xiao": "牛",
-                # 己土日主：喜火暖土、喜土帮身、喜金洩秀（簡化喜用）
-                "xiYong": ["火", "土", "金"],
-                "jiYong": ["木", "水"],
-                "luckyColors": ["黃", "棕", "紅", "金"],
-                "luckyNums": [5, 6, 8],
-                "constellation": "處女座",
-                "traitDo": "檢查細節、校對文件、優化流程",
-                "traitDont": "完美主義過度苛責",
-                "wxTone": "己土",
-                "summaryTone": "處女座",
-                "hourNote": "辰時土氣，宜穩重務實",
-            },
-            {
-                "id": "p1995",
-                "label": "1995.11.08",
-                "birthSolar": "1995-11-08",
-                "birthHour": "寅",
-                "gender": "female",
-                "genderLabel": "女",
-                "dayMaster": "癸",
-                "dayMasterWx": "水",
-                "yearZhi": "亥",
-                "yearGan": "乙",
-                "xiao": "豬",
-                # 癸水日主：喜金生水、喜水帮身、喜木洩秀
-                "xiYong": ["金", "水", "木"],
-                "jiYong": ["土", "火"],
-                "luckyColors": ["黑", "深藍", "金", "綠"],
-                "luckyNums": [1, 3, 6],
-                "constellation": "天蠍座",
-                "traitDo": "深度思考、獨處充電、溫柔表達",
-                "traitDont": "悶情緒、過度猜疑",
-                "wxTone": "癸水",
-                "summaryTone": "天蠍座",
-                "hourNote": "寅時木氣，宜條理表達情感",
-            },
-        ],
+        "profiles": build_personal_bazi()["profiles"],
         # 日干對日主：十神（以日主為我）
         # 同我比肩、我生食傷、我克財、克我官殺、生我印
         "shishenRules": {
             "比肩": "同黨助力，宜合作亦防爭功",
-            "劫財": "争夺資源，防破財口角",
+            "劫財": "爭奪資源，防破財口角",
             "食神": "表達才藝，利進修創作",
             "傷官": "聰慧外露，慎頂撞權威",
             "正財": "正當收入，宜務實理財",

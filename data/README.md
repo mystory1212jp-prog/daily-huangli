@@ -8,9 +8,9 @@
 | `lib/huangli-db.js` | ~55 KB |
 | `mapping-db.json` | ~14 KB |
 | `personal-bazi.json` | ~2 KB |
-| `daily-facts-2024..2028.json` | 各 ~0.79 MB |
+| `daily-facts-2024..2031.json` | 各 ~0.79 MB |
 | `lib/personal-system.js` | ~16 KB |
-| **合計** | **~4 MB**（遠低於 500 MB 上限） |
+| **合計** | **~7 MB**（遠低於 500 MB 上限） |
 
 ## 雙層架構
 
@@ -48,10 +48,7 @@
 
 ```bash
 pip3 install -r requirements.txt
-python3 scripts/build_db.py
-python3 scripts/build_personal_system.py
-# 修改 data/jieqi-yangsheng.json 後，可再執行：
-# python3 -c "..." 或手動同步嵌入 lib/jieqi-yangsheng.js
+make rebuild   # 命主、權重、彩券門檻、年份都在 config/settings.json
 ```
 
 ## 授權說明
