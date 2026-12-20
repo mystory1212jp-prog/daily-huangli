@@ -6,34 +6,27 @@
 |------|----------|
 | `core-db.json` | ~55 KB |
 | `lib/huangli-db.js` | ~55 KB |
-| `mapping-db.json` | ~14 KB |
+| `mapping-db.json` | ~5 KB |
 | `personal-bazi.json` | ~2 KB |
-| `daily-facts-2024..2031.json` | 各 ~0.79 MB |
-| `lib/personal-system.js` | ~16 KB |
-| **合計** | **~7 MB**（遠低於 500 MB 上限） |
+| `daily-facts-2024..2031.json` | 各 ~1 MB |
+| `lib/personal-system.js` | ~8 KB |
+| **合計** | **~9 MB**（遠低於 500 MB 上限） |
 
-## 雙層架構
+## 計算與文案
 
-### 確定性計算層（`scripts/build_personal_system.py` + `lunar_python`）
+### 計算（`scripts/build_personal_system.py`、`scripts/fortune.py`）
 
-預先精算每日：
+- 干支、節氣、通書宜忌與神煞：`lunar_python`
+- 協紀辨方書宜忌與等第：`cnlunar`，作為第二套獨立來源；兩套都有的神煞加 `*`
+- `xj`：`lv` 為等第 0–3；`yy` 同宜、`y1` 一書宜、`sp` 說法相反、`j1` 一書忌、`jj` 同忌
+- `hou`：七十二候的第幾候（0–2）
+- `personals`：總分、等級、名次 `rank`、穩定度 `stable`、加減分明細 `why`、各面向分數與理由
 
-- 年月日干支、建除、黃道十二神、二十八宿
-- 宜忌、吉神凶煞（董公擇日系）
-- 與個人四柱地支的 **刑／冲／合／害**（程式寫死）
-- 流日十神、喜用忌神命中、綜合分數
+輸出：`daily-facts-YYYY.json`、`personal-bazi.json`。沒有亂數，同樣設定重建結果相同。
 
-輸出：`daily-facts-YYYY.json`、`personal-bazi.json`
+### 文案（`lib/daily.js`）
 
-### 語意轉譯層（`mapping-db.json` + `lib/personal-system.js`）
-
-三維映射庫：
-
-1. **十神 → 現代場景**（寫 Code、企劃、合規、控制硬體衝動消費…）
-2. **神煞 → 情緒能量**（天乙貴人→開源社群指點；羊刃→部署防粗心…）
-3. **節氣 × 中醫養生**（木旺疏肝、大暑養心…）
-
-前端 `PersonalFortuneEngine` 將結構化 JSON 轉成現代生活建議；同時附帶 `llmPayload` 供未來 Batch API。
+把上面的結果寫成白話，不另外計分。
 
 ## 節氣養生庫
 
@@ -47,7 +40,7 @@
 ## 重建
 
 ```bash
-pip3 install -r requirements.txt
+make setup     # 第一次使用
 make rebuild   # 命主、權重、彩券門檻、年份都在 config/settings.json
 ```
 

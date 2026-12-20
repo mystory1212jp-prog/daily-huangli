@@ -1602,6 +1602,32 @@
       grid-column: 1 / -1;
     }
 
+    /* 日課與個人分析的補充元素 */
+    .yi-ji { grid-template-columns: 1fr; }
+    .aspect .a-why { font-size: 0.75rem; line-height: 1.5; color: var(--muted); }
+    .yi-box .tag.sure { background: var(--yi); color: #fff; }
+    .ji-box .tag.sure { background: var(--ji); color: #fff; }
+    .tag-none, .yiji-note { font-size: 0.8rem; color: var(--muted); }
+    .yiji-note { margin: 6px 2px 0; line-height: 1.6; }
+    .yiji-note:empty { display: none; }
+    .yiji-raw, .why-box, .jys-more { margin-top: 10px; font-size: 0.85rem; line-height: 1.7; color: var(--ink); }
+    .yiji-raw > summary, .why-box > summary, .jys-more > summary { cursor: pointer; padding: 8px 2px; color: var(--muted); }
+    .why-box ul { list-style: none; padding: 0; margin: 0; }
+    .why-box li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 2px; border-bottom: 1px dashed rgba(201, 162, 39, 0.3); }
+    .why-box b { font-variant-numeric: tabular-nums; }
+    .why-box b.up { color: var(--yi); }
+    .why-box b.down { color: var(--ji); }
+    .why-box p { margin-top: 8px; font-size: 0.8rem; color: var(--muted); }
+    .personal .summary-text { margin-bottom: 12px; }
+    .personal .why-box { margin-bottom: 12px; }
+    .jys-today { margin: 0; }
+    .jys-today > div { padding: 6px 0; border-bottom: 1px dashed rgba(31, 107, 58, 0.2); }
+    .jys-today dt { font-size: 0.78rem; color: var(--muted); }
+    .jys-today dd { margin: 0; font-size: 0.9rem; line-height: 1.7; color: var(--ink); }
+    .god { display: inline-block; margin: 2px 10px 2px 0; color: var(--muted); }
+    .god.sure { color: var(--ink); }
+    .god small { margin-left: 4px; font-size: 0.75rem; font-weight: 400; color: var(--muted); }
+
     footer {
       text-align: center;
       margin-top: 18px;
@@ -2009,13 +2035,21 @@
                 <div class="label" data-i18n="labelHuanghei">黃黑道</div>
                 <div class="value" id="zhishenDao">—</div>
               </div>
-              <div class="meta-item">
+              <div class="meta-item full">
                 <div class="label" data-i18n="labelJishen">吉神宜趨</div>
                 <div class="value" id="jishen">—</div>
               </div>
-              <div class="meta-item">
+              <div class="meta-item full">
                 <div class="label" data-i18n="labelXiongshen">凶神宜忌</div>
                 <div class="value" id="xiongshen">—</div>
+              </div>
+              <div class="meta-item">
+                <div class="label" data-i18n="xiu28">二十八宿</div>
+                <div class="value" id="xiu">—</div>
+              </div>
+              <div class="meta-item">
+                <div class="label" data-i18n="labelJishi">白天吉時</div>
+                <div class="value" id="jishi">—</div>
               </div>
               <div class="meta-item full">
                 <div class="label" data-i18n="labelFangwei">方位參考</div>
@@ -2097,6 +2131,12 @@
             <div class="tag-list" id="jiList"></div>
           </div>
         </div>
+        <p class="yiji-note" id="yijiSplit"></p>
+        <p class="yiji-note" data-i18n="yijiLegend">實心標籤＝兩套曆書都這麼說；淺色＝只有一套提到</p>
+        <details class="yiji-raw">
+          <summary data-i18n="yijiRaw">通書原文</summary>
+          <div id="yijiRaw">—</div>
+        </details>
 
         <div class="section-title" data-i18n="pengzuTitle">彭祖百忌</div>
         <div class="quote">
@@ -2124,6 +2164,7 @@
   <script src="lib/analysis-engine.js"></script>
   <script src="lib/personal-system.js"></script>
   <script src="lib/shushu.js"></script>
+  <script src="lib/daily.js"></script>
   <script src="lib/jieqi-yangsheng.js"></script>
   <script>
     /* ========== 常數 ========== */
@@ -2255,61 +2296,6 @@
     const ZHI_TO_XIAO = {
       子: "鼠", 丑: "牛", 寅: "虎", 卯: "兔", 辰: "龍", 巳: "蛇",
       午: "馬", 未: "羊", 申: "猴", 酉: "雞", 戌: "狗", 亥: "豬"
-    };
-
-    const JISHEN_LIST = ["天德", "月德", "天恩", "母倉", "時德", "福生", "聖心", "益後", "續世", "鳴犬", "時陽", "生氣", "天喜", "天醫", "寶光"];
-    const XIONGSHEN_LIST = ["月破", "大耗", "災煞", "天火", "四忌", "五虛", "血忌", "歸忌", "重日", "復日", "月害", "天吏", "致死", "往亡", "不遇"];
-
-    /* 建除對應宜忌（民俗簡化版） */
-    const JIANCHU_YIJI = {
-      建: {
-        yi: ["出行", "上任", "會友", "上書", "見貴"],
-        ji: ["動土", "開倉", "掘井", "乘船"]
-      },
-      除: {
-        yi: ["醫療", "破屋", "求醫", "針灸", "掃舍", "沐浴"],
-        ji: ["結婚", "赴任", "遠行", "開市"]
-      },
-      滿: {
-        yi: ["祈福", "祭祀", "結親", "開市", "交易", "求財"],
-        ji: ["服藥", "栽種", "安葬", "針灸"]
-      },
-      平: {
-        yi: ["修飾垣牆", "平治道塗", "修造", "裝飾"],
-        ji: ["嫁娶", "開市", "安床", "掘井"]
-      },
-      定: {
-        yi: ["嫁娶", "動土", "安床", "造屋", "納財", "栽種"],
-        ji: ["訴訟", "出行", "赴任", "詞訟"]
-      },
-      執: {
-        yi: ["捕捉", "畋獵", "結網", "取漁", "開渠"],
-        ji: ["嫁娶", "開市", "安葬", "移徙"]
-      },
-      破: {
-        yi: ["求醫", "治病", "破屋", "壞垣"],
-        ji: ["諸事不宜", "嫁娶", "開市", "移徙", "安床"]
-      },
-      危: {
-        yi: ["安床", "入宅", "祭祀", "祈福", "求嗣"],
-        ji: ["登山", "乘船", "遠行", "開倉"]
-      },
-      成: {
-        yi: ["入學", "開市", "出行", "嫁娶", "移徙", "上樑", "求財"],
-        ji: ["詞訟", "安葬", "針灸"]
-      },
-      收: {
-        yi: ["納財", "開市", "交易", "入學", "求醫", "結網"],
-        ji: ["嫁娶", "造酒", "安葬", "行喪"]
-      },
-      開: {
-        yi: ["祭祀", "祈福", "開光", "入宅", "出行", "開市", "動土", "求嗣"],
-        ji: ["安葬", "行喪", "破土"]
-      },
-      閉: {
-        yi: ["築堤", "補垣", "塞穴", "斷蟻"],
-        ji: ["開市", "出行", "嫁娶", "開倉", "安床"]
-      }
     };
 
     /* 1900–2100 農曆資訊（每年 16bit：閏月+各月大小） */
@@ -2508,115 +2494,6 @@
       const monthOrder = (DI_ZHI.indexOf(zhi) - 2 + 12) % 12;
       const gan = TIAN_GAN[(monthGanStart + monthOrder) % 10];
       return { gan, zhi, full: gan + zhi };
-    }
-
-    /** 日家吉神／凶神：依日干支＋月建固定推算（非隨機抽取） */
-    function getDayJiXiongShen(dayGan, dayZhi, monthZhi) {
-      // 月德：寅午戌月丙，申子辰月壬，亥卯未月甲，巳酉丑月庚
-      const yueDeMap = { 寅: "丙", 午: "丙", 戌: "丙", 申: "壬", 子: "壬", 辰: "壬", 亥: "甲", 卯: "甲", 未: "甲", 巳: "庚", 酉: "庚", 丑: "庚" };
-      // 天德簡表（月建→天德干或支）
-      const tianDeMap = {
-        寅: "丁", 卯: "坤", 辰: "壬", 巳: "辛", 午: "乾", 未: "甲",
-        申: "癸", 酉: "艮", 戌: "丙", 亥: "乙", 子: "巽", 丑: "庚"
-      };
-      const ji = [];
-      const xiong = [];
-      if (yueDeMap[monthZhi] === dayGan) ji.push("月德");
-      const td = tianDeMap[monthZhi];
-      if (td === dayGan || td === dayZhi) ji.push("天德");
-
-      // 日干對應吉神輪值（每干固定搭配，再依日支偏移取 3）
-      const ganJi = {
-        甲: ["天恩", "母倉", "時德", "福生", "天喜"],
-        乙: ["天德", "聖心", "益後", "續世", "寶光"],
-        丙: ["月恩", "天醫", "生氣", "時陽", "鳴犬"],
-        丁: ["天喜", "福生", "母倉", "時德", "天恩"],
-        戊: ["天醫", "寶光", "聖心", "益後", "續世"],
-        己: ["生氣", "鳴犬", "時陽", "天喜", "福生"],
-        庚: ["母倉", "天恩", "時德", "寶光", "聖心"],
-        辛: ["續世", "益後", "天醫", "生氣", "鳴犬"],
-        壬: ["時陽", "天喜", "福生", "母倉", "天恩"],
-        癸: ["聖心", "寶光", "續世", "益後", "天醫"]
-      };
-      const ganXiong = {
-        甲: ["月破", "大耗", "災煞", "天火", "五虛"],
-        乙: ["血忌", "歸忌", "重日", "復日", "月害"],
-        丙: ["天吏", "致死", "往亡", "不遇", "四忌"],
-        丁: ["大耗", "災煞", "天火", "五虛", "血忌"],
-        戊: ["歸忌", "重日", "復日", "月害", "天吏"],
-        己: ["致死", "往亡", "不遇", "四忌", "月破"],
-        庚: ["災煞", "天火", "五虛", "血忌", "歸忌"],
-        辛: ["重日", "復日", "月害", "天吏", "致死"],
-        壬: ["往亡", "不遇", "四忌", "月破", "大耗"],
-        癸: ["天火", "五虛", "血忌", "歸忌", "重日"]
-      };
-      const zi = DI_ZHI.indexOf(dayZhi);
-      const poolJi = ganJi[dayGan] || ganJi.甲;
-      const poolXiong = ganXiong[dayGan] || ganXiong.甲;
-      for (let k = 0; k < 3; k++) {
-        const name = poolJi[(zi + k) % poolJi.length];
-        if (!ji.includes(name)) ji.push(name);
-      }
-      for (let k = 0; k < 3; k++) {
-        const name = poolXiong[(zi + k * 2) % poolXiong.length];
-        if (!xiong.includes(name)) xiong.push(name);
-      }
-      // 破日加重
-      return {
-        jishen: ji.slice(0, 3).join("、"),
-        xiongshen: xiong.slice(0, 3).join("、")
-      };
-    }
-
-    /** 綜合宜忌：建除為底，疊加青龍黃黑道、冲煞、日干特色 */
-    function buildDayYiji(jianchu, qinglong, dayGZ) {
-      const base = JIANCHU_YIJI[jianchu] || { yi: ["平穩行事"], ji: ["衝動決策"] };
-      let yi = [...base.yi];
-      let ji = [...base.ji];
-      const chongXiao = ZHI_TO_XIAO[CHONG_MAP[dayGZ.zhi]];
-      const sha = SHA_MAP[dayGZ.zhi];
-
-      // 青龍系
-      if (qinglong && qinglong.isHuang) {
-        if (qinglong.name === "金匱" || qinglong.name === "天德") {
-          yi = ["納財", "交易", "簽約", ...yi.filter(x => !["納財", "交易"].includes(x))];
-        }
-        if (qinglong.name === "青龍" || qinglong.name === "明堂") {
-          yi = ["會友", "見貴", "出行", ...yi.filter(x => !["會友", "見貴", "出行"].includes(x))];
-        }
-        if (qinglong.name === "玉堂" || qinglong.name === "司命") {
-          yi = ["文事", "祈福", "學習", ...yi.filter(x => !["祈福", "入學"].includes(x))];
-        }
-      } else if (qinglong) {
-        ji = [`值${qinglong.name}宜慎`, ...ji];
-        if (qinglong.name === "白虎" || qinglong.name === "天刑") {
-          ji = ["爭鬥", "動刀手術（非急）", "詞訟", ...ji];
-          yi = yi.filter(x => !["嫁娶", "開市", "出行"].includes(x));
-        }
-        if (qinglong.name === "朱雀" || qinglong.name === "玄武") {
-          ji = ["口舌是非", "欺瞞失物", "立約輕率", ...ji];
-        }
-        if (qinglong.name === "天牢" || qinglong.name === "勾陳") {
-          ji = ["田土糾紛", "拘束爭持", ...ji];
-        }
-      }
-
-      // 冲煞專忌（每日必不同）
-      ji = [`冲${chongXiao}不宜硬碰`, `煞${sha}方久留`, ...ji];
-
-      // 日干微調
-      const ganYi = {
-        甲: "開創策劃", 乙: "細修整飭", 丙: "曝光表達", 丁: "潤飾文案",
-        戊: "穩固基建", 己: "協調整合", 庚: "決斷收尾", 辛: "精煉品質",
-        壬: "流通拓展", 癸: "涵養沉澱"
-      };
-      yi = [ganYi[dayGZ.gan] || "穩妥行事", ...yi];
-
-      // 去重並限制數量
-      const uniq = (arr) => [...new Set(arr)].filter(Boolean);
-      yi = uniq(yi).filter(x => !["畋獵", "結網", "取漁", "斷蟻", "塞穴"].includes(x)).slice(0, 7);
-      ji = uniq(ji).slice(0, 7);
-      return { yi, ji };
     }
 
     function getNaYin(ganZhi) {
@@ -2857,25 +2734,6 @@
         }
       }
       return { name: current, isToday: false, next: nextName, daysToNext: nextDiff };
-    }
-
-    function pickStable(list, seed, count) {
-      const arr = [...list];
-      let s = seed;
-      for (let i = arr.length - 1; i > 0; i--) {
-        s = (s * 1103515245 + 12345) & 0x7fffffff;
-        const j = s % (i + 1);
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr.slice(0, count);
-    }
-
-    function getDirections(dayGan) {
-      // 喜神、福神、財神方位（簡表）
-      const xi = { 甲: "東北", 乙: "西北", 丙: "西南", 丁: "正南", 戊: "東南", 己: "東北", 庚: "西北", 辛: "西南", 壬: "正南", 癸: "東南" };
-      const fu = { 甲: "東南", 乙: "正東", 丙: "北", 丁: "南", 戊: "東南", 己: "正東", 庚: "北", 辛: "南", 壬: "東南", 癸: "正東" };
-      const cai = { 甲: "東北", 乙: "正東", 丙: "西南", 丁: "正西", 戊: "東北", 己: "正東", 庚: "西南", 辛: "正西", 壬: "東北", 癸: "正東" };
-      return `喜神${xi[dayGan]} · 福神${fu[dayGan]} · 財神${cai[dayGan]}`;
     }
 
     function formatLunar(lunar, yearGZ) {
@@ -3333,28 +3191,6 @@
       };
     }
 
-    const LIUHE = { 子: "丑", 丑: "子", 寅: "亥", 亥: "寅", 卯: "戌", 戌: "卯", 辰: "酉", 酉: "辰", 巳: "申", 申: "巳", 午: "未", 未: "午" };
-    const LIUHAI = { 子: "未", 未: "子", 丑: "午", 午: "丑", 寅: "巳", 巳: "寅", 卯: "辰", 辰: "卯", 申: "亥", 亥: "申", 酉: "戌", 戌: "酉" };
-    const SANHUI_GROUPS = [
-      ["寅", "卯", "辰"],
-      ["巳", "午", "未"],
-      ["申", "酉", "戌"],
-      ["亥", "子", "丑"]
-    ];
-    const SANHE_GROUPS = [
-      ["申", "子", "辰"],
-      ["亥", "卯", "未"],
-      ["寅", "午", "戌"],
-      ["巳", "酉", "丑"]
-    ];
-
-    function getJiaZiIndex(gan, zhi) {
-      for (let i = 0; i < 60; i++) {
-        if (TIAN_GAN[i % 10] === gan && DI_ZHI[i % 12] === zhi) return i;
-      }
-      return 0;
-    }
-
     function wuxingRelation(a, b) {
       // 生：木火土金水木
       const order = ["木", "火", "土", "金", "水"];
@@ -3369,100 +3205,9 @@
       return "平";
     }
 
-    function zhiPairKey(a, b) {
-      const o = "子丑寅卯辰巳午未申酉戌亥";
-      if (!a || !b) return "";
-      return o.indexOf(a) <= o.indexOf(b) ? a + b : b + a;
-    }
-
-    function relationPlainText(rel, dayZhi) {
-      const map = (window.PERSONAL_SYSTEM && PERSONAL_SYSTEM.mapping) || {};
-      const pair = rel && rel.natalZhi && dayZhi ? zhiPairKey(rel.natalZhi, dayZhi) : "";
-      if (pair && map.relationPair && map.relationPair[pair]) return map.relationPair[pair];
-      const key = rel && rel.key;
-      if (key && map.relationModern && map.relationModern[key]) return map.relationModern[key];
-      return (rel && rel.label) || "";
-    }
-
     function getLiuShen(gan) {
-      const db = window.PERSONAL_SYSTEM && PERSONAL_SYSTEM.mapping && PERSONAL_SYSTEM.mapping.liuShenByGan;
-      if (db && db[gan]) return db[gan];
-      const fallback = {
-        甲: { name: "青龍", luck: "吉", hint: "百事較順，宜主動推進" },
-        乙: { name: "青龍", luck: "吉", hint: "百事較順，宜主動推進" },
-        丙: { name: "朱雀", luck: "中", hint: "文書口舌，訊息先過目再送" },
-        丁: { name: "朱雀", luck: "中", hint: "文書口舌，訊息先過目再送" },
-        戊: { name: "勾陳", luck: "凶", hint: "田土糾纏、進度偏慢" },
-        己: { name: "螣蛇", luck: "中", hint: "虛驚怪異，合約防圈套" },
-        庚: { name: "白虎", luck: "凶", hint: "驚厄口舌，避爭鬥血光" },
-        辛: { name: "白虎", luck: "凶", hint: "驚厄口舌，避爭鬥血光" },
-        壬: { name: "玄武", luck: "凶", hint: "暗昧失財，防詐騙備份" },
-        癸: { name: "玄武", luck: "凶", hint: "暗昧失財，防詐騙備份" }
-      };
-      return fallback[gan] || fallback["甲"];
+      return PERSONAL_SYSTEM.mapping.liuShenByGan[gan];
     }
-
-    function zhiRelation(myZhi, dayZhi) {
-      if (myZhi === dayZhi) {
-        const zixing = { 辰: 1, 午: 1, 酉: 1, 亥: 1 };
-        if (zixing[myZhi]) return { key: "自刑", label: "自刑日 · 內心拉扯", score: -6, natalZhi: myZhi };
-        return { key: "值", label: "本命日（日支同命支）", score: 8, natalZhi: myZhi };
-      }
-      if (LIUHE[myZhi] === dayZhi) return { key: "合", label: "六合日 · 貴人相助", score: 18, natalZhi: myZhi };
-      if (CHONG_MAP[myZhi] === dayZhi) return { key: "冲", label: "六冲日 · 變動較大", score: -22, natalZhi: myZhi };
-      if (LIUHAI[myZhi] === dayZhi) return { key: "害", label: "六害日 · 小人暗耗", score: -14, natalZhi: myZhi };
-      for (const g of SANHE_GROUPS) {
-        if (g.includes(myZhi) && g.includes(dayZhi) && myZhi !== dayZhi) {
-          return { key: "三合", label: "三合日 · 氣場相助", score: 14, natalZhi: myZhi };
-        }
-      }
-      const xing = { 丑: ["未", "戌"], 未: ["丑", "戌"], 戌: ["丑", "未"], 寅: ["巳", "申"], 巳: ["寅", "申"], 申: ["寅", "巳"], 子: ["卯"], 卯: ["子"] };
-      if (xing[myZhi] && xing[myZhi].includes(dayZhi)) {
-        return { key: "刑", label: "相刑日 · 內心較躁", score: -10, natalZhi: myZhi };
-      }
-      for (const g of SANHUI_GROUPS) {
-        if (g.includes(myZhi) && g.includes(dayZhi) && myZhi !== dayZhi) {
-          return { key: "三會", label: "三會日 · 一方之氣會聚", score: 10, natalZhi: myZhi };
-        }
-      }
-      return { key: "平", label: "平穩日 · 無大冲合", score: 2, natalZhi: myZhi };
-    }
-
-    function natalZhis(person) {
-      ensurePersonProfile(person);
-      return [
-        { pillar: "年", zhi: person.yearZhi },
-        { pillar: "月", zhi: person.birthMonthGZ && person.birthMonthGZ.zhi },
-        { pillar: "日", zhi: person.birthDayGZ && person.birthDayGZ.zhi },
-        { pillar: "時", zhi: person.birthHourGZ && person.birthHourGZ.zhi }
-      ].filter((x) => x.zhi);
-    }
-
-    function collectRelations(person, dayZhi) {
-      const list = natalZhis(person).map(({ pillar, zhi }) => {
-        const r = zhiRelation(zhi, dayZhi);
-        return { ...r, pillar, natalZhi: zhi };
-      }).filter((r) => r.key !== "平");
-      list.sort((a, b) => Math.abs(b.score) - Math.abs(a.score));
-      if (!list.length) return [{ key: "平", label: "平穩日 · 無大冲合", score: 2, pillar: "—", natalZhi: "" }];
-      return list;
-    }
-
-    function starText(score) {
-      const n = Math.max(1, Math.min(5, Math.round(score / 20)));
-      return "★".repeat(n) + "☆".repeat(5 - n);
-    }
-
-    function luckLevel(score) {
-      if (score >= 85) return "大吉";
-      if (score >= 72) return "吉";
-      if (score >= 58) return "小吉";
-      if (score >= 45) return "平";
-      if (score >= 32) return "小凶";
-      return "慎";
-    }
-
-    function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
 
     function ensurePersonProfile(person) {
       if (person.birthDayGZ && person.birthYearGZ && person.birthMonthGZ && person.birthHourGZ) {
@@ -3481,16 +3226,6 @@
         monthGZ = parsePillar(person.baziLocked.month);
         dayGZ = parsePillar(person.baziLocked.day);
         hourGZ = parsePillar(person.baziLocked.time);
-        // 若 PersonalFortuneEngine 有同 id 檔，再覆寫一次（同源）
-        if (window.PersonalFortuneEngine && Array.isArray(PersonalFortuneEngine.profiles)) {
-          const ep = PersonalFortuneEngine.profiles.find((p) => p.id === person.id);
-          if (ep) {
-            yearGZ = parsePillar(ep.year) || yearGZ;
-            monthGZ = parsePillar(ep.month) || monthGZ;
-            dayGZ = parsePillar(ep.day) || dayGZ;
-            hourGZ = parsePillar(ep.time) || hourGZ;
-          }
-        }
       } else {
         yearGZ = getYearGanZhi(lunar.year);
         dayGZ = getDayGanZhi(d);
@@ -3512,294 +3247,6 @@
       person.titleHint = `${yearGZ.full}${person.xiao} · ${person.constellation}` +
         (person.gender === "female" ? " · 女" : person.gender === "male" ? "" : "");
       return person;
-    }
-
-    function birthSeed(person) {
-      return Number(person.birthSolar.replace(/-/g, ""));
-    }
-
-    /** 從奇門 lucky 字串解析第一個吉方方向 */
-    function parseQimenDirs(luckyText) {
-      const out = { 開: null, 休: null, 生: null };
-      if (!luckyText) return out;
-      const re = /(開|休|生)門(東南|東北|西南|西北|東|南|西|北)/g;
-      let m;
-      while ((m = re.exec(String(luckyText))) !== null) {
-        out[m[1]] = m[2];
-      }
-      return out;
-    }
-
-    function parseQimenFirstDir(luckyText) {
-      const dirs = parseQimenDirs(luckyText);
-      for (const k of ["開", "生", "休"]) {
-        if (dirs[k]) return { men: k + "門", dir: dirs[k] };
-      }
-      return null;
-    }
-
-    /**
-     * 每日分析：1值神 2宜忌 3奇門吉方 4六壬趨吉 → 具體行動方案
-     * 文案強制帶入「日柱／建除／青龍／三傳／三門」，避免每天像同一套模板
-     */
-    function computeDailyAnalysis(ctx) {
-      const { jianchu, qinglong, yiji, liuren, qimen, fangwei, dayGZ } = ctx;
-      const jcDao = getJianChuDao(jianchu);
-      const ql = qinglong || { name: "—", dao: "—", isHuang: false, hint: "" };
-      const dayPillar = dayGZ.full;
-      const chongXiao = ZHI_TO_XIAO[CHONG_MAP[dayGZ.zhi]];
-      const shaDir = SHA_MAP[dayGZ.zhi] || "北";
-
-      // —— 1. 值神 ——
-      const step1 = {
-        title: "值神",
-        content: `日柱${dayPillar}。建除「${jianchu}日」屬${jcDao.dao}；青龍系「${ql.name}」屬${ql.dao}${ql.hint ? `（${ql.hint.split("·")[0].trim()}）` : ""}。`
-      };
-
-      // —— 2. 宜忌重點 ——
-      const yiKey = (yiji.yi || []).slice(0, 4);
-      const jiKey = (yiji.ji || []).slice(0, 4);
-      const yiFocus = yiKey.join("、") || "穩事、整理";
-      const jiFocus = jiKey.join("、") || "衝動決策";
-      const step2 = {
-        title: "宜忌重點",
-        content: `（${dayPillar}·${jianchu}日·${ql.name}）宜：${yiFocus}。忌：${jiFocus}。`
-      };
-
-      // —— 3. 奇門吉方 ——
-      const qmDirs = parseQimenDirs(qimen && qimen.lucky);
-      const openDir = qmDirs.開 || qmDirs.生 || qmDirs.休 || "東";
-      const shengDir = qmDirs.生 || qmDirs.開 || openDir;
-      const xiuDir = qmDirs.休 || qmDirs.開 || openDir;
-      const luckyDir = openDir;
-      const luckyMen = qmDirs.開 ? "開門" : (qmDirs.生 ? "生門" : "休門");
-      const step3 = {
-        title: "奇門吉方",
-        content: qimen && qimen.lucky
-          ? `${qimen.juLabel || ""}。開→${qmDirs.開 || "—"}、生→${qmDirs.生 || "—"}、休→${qmDirs.休 || "—"}。冲${chongXiao}、煞${shaDir}宜避。`
-          : `冲${chongXiao}、煞${shaDir}宜避。`
-      };
-
-      // —— 4. 六壬趨吉 ——
-      const chuan = liuren && liuren.sanchuan;
-      let lrScore = 0;
-      let lrText = "六壬宜穩步推進。";
-      if (chuan) {
-        if (chuan.method.includes("伏吟")) {
-          lrScore = -2;
-          lrText = `六壬伏吟：三傳${chuan.chu}→${chuan.zhong}→${chuan.mo}，心思易轉圈，大事緩決。`;
-        } else if (chuan.method.includes("返吟")) {
-          lrScore = -1;
-          lrText = `六壬返吟：三傳${chuan.chu}→${chuan.zhong}→${chuan.mo}，反覆多，合約再確認。`;
-        } else if (chuan.method.includes("重審") || chuan.method.includes("元首")) {
-          lrScore = 2;
-          lrText = `六壬${chuan.method}：初傳${chuan.chu}有動，中${chuan.zhong}末${chuan.mo}，可進但留退路。`;
-        } else if (chuan.method.includes("比用")) {
-          lrScore = 1;
-          lrText = `六壬比用：三傳${chuan.chu}→${chuan.zhong}→${chuan.mo}，擇一正途專攻即可。`;
-        } else {
-          lrScore = 0;
-          lrText = `六壬${chuan.method}：三傳${chuan.chu}→${chuan.zhong}→${chuan.mo}，步步為營。`;
-        }
-      }
-      const step4 = { title: "六壬趨吉重點", content: lrText };
-
-      // —— 綜合分數決定模式（每天更容易拉開差距）——
-      let score = 50;
-      score += jcDao.isHuang ? 8 : -6;
-      score += ql.isHuang ? 10 : -10;
-      if (["成", "開", "滿"].includes(jianchu)) score += 12;
-      if (["定", "執", "危"].includes(jianchu)) score += 4;
-      if (["建", "除", "收"].includes(jianchu)) score += 0;
-      if (["破", "閉"].includes(jianchu)) score -= 16;
-      if (["平"].includes(jianchu)) score -= 2;
-      if (["白虎", "天刑", "天牢"].includes(ql.name)) score -= 12;
-      if (["青龍", "明堂", "金匱", "天德"].includes(ql.name)) score += 8;
-      score += lrScore * 6;
-      // 日支微擾（固定可重現）
-      score += (DI_ZHI.indexOf(dayGZ.zhi) % 5) - 2;
-      score = clamp(score, 5, 95);
-
-      let mode, modeKey;
-      if (score >= 72) { mode = "大吉進取"; modeKey = "open"; }
-      else if (score >= 58) { mode = "小吉可為"; modeKey = "mild"; }
-      else if (score >= 45) { mode = "平穩守中"; modeKey = "steady"; }
-      else if (score >= 32) { mode = "審慎收斂"; modeKey = "careful"; }
-      else { mode = "宜避凶守"; modeKey = "guard"; }
-
-      const yi0 = yiKey[0] || "穩妥一事";
-      const yi1 = yiKey[1] || yi0;
-      const ji0 = jiKey[0] || "衝動決策";
-      const ji1 = jiKey[1] || ji0;
-
-      // —— 行動：三門分用 + 日柱標籤，保證日日文案不同 ——
-      const actions = [];
-      actions.push(
-        `【${dayPillar}·${jianchu}·${ql.name}】往【${openDir}】（開門／主進）放清水一杯，心念「${yi0}得通」。`
-      );
-      actions.push(
-        `面朝【${shengDir}】（生門）做意向呼吸 3 次：吸想「生機來」，呼想「${ji0}去」。`
-      );
-      if (modeKey === "open" || modeKey === "mild") {
-        actions.push(
-          `今日主攻「${yi0}／${yi1}」；可排在上午，並在【${xiuDir}】（休門）方向短暫歇息充電。`
-        );
-        actions.push(
-          `避煞方【${shaDir}】、少與「${chongXiao}」生肖硬碰；忌「${ji0}、${ji1}」。六壬看${chuan ? chuan.chu + "→" + chuan.mo : "穩步"}。`
-        );
-      } else if (modeKey === "guard" || modeKey === "careful") {
-        actions.push(
-          `主調：低調休息／收斂。僅保留必要的「${yi0}」；能延的「${ji0}」一律延後。`
-        );
-        actions.push(
-          `在【${xiuDir}】方向靜坐或散步 10 分鐘；避開【${shaDir}】與冲${chongXiao}。六壬：${chuan ? chuan.method + "·" + chuan.chu : "宜靜"}。`
-        );
-      } else {
-        actions.push(
-          `穩中求進：完成一件「${yi0}」即可，不貪多；「${yi1}」可作備案。`
-        );
-        actions.push(
-          `休整走【${xiuDir}】，避【${shaDir}】是非；忌「${ji0}」。六壬三傳${chuan ? chuan.chu + chuan.zhong + chuan.mo : "—"}。`
-        );
-      }
-      if (fangwei) {
-        actions.push(`喜神財神：${fangwei}；穿著或座位可朝吉方，強化今日「${ql.name}${ql.dao}」氣場。`);
-      }
-
-      return {
-        mode: `${mode}（${score}）`,
-        modeKey,
-        score,
-        steps: [step1, step2, step3, step4],
-        actions: actions.slice(0, 5),
-        luckyDir: openDir,
-        shengDir,
-        xiuDir,
-        luckyMen,
-        shaDir,
-        yiFocus,
-        jiFocus,
-        jianchu,
-        dayPillar,
-        qinglongName: ql.name,
-        qinglongDao: ql.dao
-      };
-    }
-
-    /** 個人化今日行動（結合日分析 + 本命冲合）— 帶入日柱與分數，避免千篇一律 */
-    function buildPersonalDayActions(person, daily, rel, scores) {
-      const dir = daily.luckyDir || "東";
-      const sheng = daily.shengDir || dir;
-      const xiu = daily.xiuDir || dir;
-      const sha = daily.shaDir || "北";
-      const isFemale = person.gender === "female";
-      const dayTag = daily.dayPillar || "";
-      const list = [];
-      const yi0 = (daily.yiFocus || "穩事").split("、")[0];
-      const ji0 = (daily.jiFocus || "衝動").split("、")[0];
-
-      list.push(
-        `【今日行動·${person.xiao}·${dayTag}】模式「${daily.mode}」；本命${rel.label}`
-      );
-
-      if (rel.key === "冲" || rel.key === "害") {
-        list.push(`冲害日：以【${xiu}】休養生息為主，大事緩一日；往【${dir}】只輕放清水`);
-        list.push(`意向呼吸 5 分鐘後再處理${isFemale ? "感情／工作" : "公事／人情"}；忌【${sha}】方爭執與「${ji0}」`);
-      } else if (rel.key === "合" || rel.key === "三合") {
-        list.push(`合日：可往【${dir}】洽談請託；面朝【${sheng}】呼吸 3 次後做「${yi0}」`);
-        list.push(`仍忌「${ji0}」；偏財${scores.pianCai >= 70 ? "可小試設停損" : "守正財"}；穿${person.luckyColors.slice(0, 2).join("、")}`);
-      } else if (daily.modeKey === "open" || daily.modeKey === "mild") {
-        list.push(`${person.xiao}命偏開：【${dir}】放水開流，【${sheng}】方向推進「${yi0}」`);
-        list.push(`見好就收；避【${sha}】；${isFemale ? "表達宜溫柔明確" : "提案一次說清"}；忌「${ji0}」`);
-      } else if (daily.modeKey === "guard" || daily.modeKey === "careful") {
-        list.push(`${person.xiao}命宜守：【${xiu}】低調休息，少開新局；【${dir}】僅輕放水`);
-        list.push(`呼吸安神；避【${sha}】與「${ji0}」；穿${person.luckyColors.slice(0, 2).join("、")}調和`);
-      } else {
-        list.push(`穩進：【${dir}】放水＋【${sheng}】呼吸；完成「${yi0}」一件即可`);
-        list.push(`忌「${ji0}」；避【${sha}】；穿${person.luckyColors.slice(0, 2).join("、")}`);
-      }
-
-      if (scores.pianCai < 45) list.push(`偏財${scores.pianCai}分偏弱：不跟風、不擔保`);
-      else if (scores.pianCai >= 75) list.push(`偏財${scores.pianCai}分有氣：小額可試、預設停損`);
-      if (scores.health < 50) list.push(`健康${scores.health}分：早睡清淡，運動改散步`);
-
-      return list.slice(0, 5);
-    }
-
-    function buildTijiTip(person, ctx) {
-      const { jianchu, yiji, liuren, qimen, rel, dayGZ, pianCai, qinglong } = ctx;
-      const hlPart = (() => {
-        const ql = qinglong
-          ? `，青龍系「${qinglong.name}」屬${qinglong.dao}`
-          : "";
-        if (["成", "開", "滿"].includes(jianchu)) {
-          return `黃曆「${jianchu}日」氣機偏開${ql}，宜主動推進、見好就收`;
-        }
-        if (["破", "閉", "危"].includes(jianchu)) {
-          return `黃曆「${jianchu}日」宜守不宜攻${ql}，少開新局、少動大財`;
-        }
-        if (jianchu === "收" || jianchu === "定") {
-          return `黃曆「${jianchu}日」適合收斂成果${ql}，把細節做實`;
-        }
-        return `黃曆「${jianchu}日」行事求穩${ql}，有把握再出手`;
-      })();
-
-      const qlAdvice = (() => {
-        if (!qinglong) return "";
-        if (qinglong.isHuang) {
-          if (qinglong.name === "金匱") return "值金匱利財帛契約，可談錢但勿貪。";
-          if (qinglong.name === "青龍" || qinglong.name === "明堂") return "值黃道吉神，大事可擇吉時啟動。";
-          return "值黃道日，趨吉可為、仍忌衝動。";
-        }
-        if (qinglong.name === "白虎" || qinglong.name === "天刑") return "值黑道刑虎，避爭鬥血光與硬碰。";
-        if (qinglong.name === "朱雀" || qinglong.name === "玄武") return "值朱雀玄武，慎口舌防欺瞞失物。";
-        return "值黑道日，守成為上、少開凶事。";
-      })();
-
-      const yiHint = (yiji.yi || []).find(x =>
-        ["求財", "開市", "交易", "納財", "出行", "會友", "上任"].includes(x)
-      );
-      const jiHint = (yiji.ji || []).find(x =>
-        ["諸事不宜", "嫁娶", "開市", "安葬", "詞訟", "遠行"].includes(x)
-      );
-
-      const lr = liuren;
-      const chuan = lr && lr.sanchuan ? lr.sanchuan : null;
-      const lrPart = chuan
-        ? (chuan.method.includes("伏吟")
-          ? `六壬伏吟，心思易轉圈，決策先放一放`
-          : chuan.method.includes("返吟")
-            ? `六壬返吟多反覆，合約與口頭承諾都宜再確認`
-            : `六壬三傳${chuan.chu}→${chuan.zhong}→${chuan.mo}（${chuan.method}），步步為營、不抄近路`)
-        : `六壬宜以穩為主`;
-
-      const qm = qimen;
-      let qmPart = "奇門宜穩守本位";
-      if (qm && qm.lucky && !String(qm.lucky).includes("中宮")) {
-        // 取前兩個吉方簡寫
-        const shortLucky = String(qm.lucky).split("、").slice(0, 2).join("、");
-        qmPart = `奇門吉方可走${shortLucky}，洽公、談事往吉方移動較利`;
-      } else if (qm && qm.zhishi) {
-        qmPart = `奇門值使${qm.zhishi.split("→")[0].trim()}，今日行動節奏跟著「該動才動」`;
-      }
-
-      const colorTip = `穿${person.luckyColors.slice(0, 2).join("、")}系略助運`;
-      const caiTip = pianCai >= 70
-        ? "偏財有機會但不宜賭運氣，小試即可"
-        : pianCai < 45
-          ? "偏財偏弱，拒高風險投機與臨時借款"
-          : "偏財平平，正財踏實比橫財重要";
-
-      const relTip = rel.key === "冲" || rel.key === "害"
-        ? "本命冲害日少硬碰，大事可延一天。"
-        : rel.key === "合" || rel.key === "三合"
-          ? "本命合日可託人、可合作。"
-          : "";
-
-      const avoid = jiHint ? `忌「${jiHint}」` : "忌意氣用事";
-      const go = yiHint ? `可順「${yiHint}」之象` : "可做可控範圍內的推進";
-
-      return `${hlPart}；${lrPart}；${qmPart}。${qlAdvice}${relTip}${go}，${avoid}；${caiTip}，${colorTip}。`;
     }
 
     const HIDDEN_GAN = {
@@ -3924,6 +3371,7 @@
       return {
         tier,
         score,
+        vetoes: vetoes.length,
         ...copy,
         hour: tier === "avoid" ? null : computeLotteryHour({ person, dayGZ, monthGZ, jieqi }),
         reasons: [...reasons, ...blocks].slice(0, 4),
@@ -3931,295 +3379,41 @@
       };
     }
 
+    /** 個人卡片：固定資料＋頭獎日＋皇極；分數與文案由 applyFacts 補上 */
     function computePersonalFortune(date, almanacCtx, person) {
       ensurePersonProfile(person);
       const y = date.getFullYear();
       const m = date.getMonth() + 1;
       const d = date.getDate();
-      const dayGZ = almanacCtx.dayGZ;
-      const jianchu = almanacCtx.jianchu;
-      const yiji = almanacCtx.yiji;
-      const liuren = almanacCtx.liuren;
-      const qimen = almanacCtx.qimen;
-      const isFemale = person.gender === "female";
-
-      const birthDay = person.birthDayGZ;
-      const relsAll = collectRelations(person, dayGZ.zhi);
-      const rel = relsAll[0] || zhiRelation(person.yearZhi, dayGZ.zhi);
-      rel.label = (rel.pillar && rel.pillar !== "—" && rel.key !== "平")
-        ? `${rel.pillar}支${rel.label}`
-        : rel.label;
-      const dayMaster = (person.baziLocked && person.baziLocked.day)
-        ? person.baziLocked.day[0]
-        : birthDay.gan;
-      const shiShenToday = (window.HuangliEngine && typeof HuangliEngine.shiShen === "function")
-        ? HuangliEngine.shiShen(dayMaster, dayGZ.gan)
-        : "";
-      const liuShen = getLiuShen(dayGZ.gan);
-
-      const dayWx = WUXING_GAN[dayGZ.gan];
-      const birthDayWx = WUXING_GAN[birthDay.gan];
-      const yearWx = WUXING_GAN[person.yearGan];
-      const wxRelDay = wuxingRelation(yearWx, dayWx);
-      const wxRelSelf = wuxingRelation(birthDayWx, dayWx);
-
-      let wxScore = 0;
-      if (person.preferWx.includes(dayWx)) wxScore += 10;
-      if (person.avoidWx.includes(dayWx)) wxScore -= 12;
-      if (wxRelDay === "生我" || wxRelSelf === "生我") wxScore += 8;
-      if (wxRelDay === "克我" || wxRelSelf === "克我") wxScore -= 8;
-      if (wxRelDay === "同" || wxRelSelf === "同") wxScore += 4;
-
-      let pillarScore = 0;
-      if (birthDay.full === dayGZ.full) pillarScore += 12;
-      if (birthDay.gan === dayGZ.gan) pillarScore += 5;
-      if (CHONG_MAP[birthDay.zhi] === dayGZ.zhi) pillarScore -= 10;
-
-      const jianchuBonus = {
-        建: 4, 除: 2, 滿: 6, 平: 0, 定: 8, 執: -2,
-        破: -14, 危: -4, 成: 10, 收: 6, 開: 8, 閉: -6
-      }[jianchu] || 0;
-
-      const yearZhiToday = almanacCtx.yearGZ.zhi;
-      const isTaiSui = yearZhiToday === person.yearZhi;
-      const isChongTaiSui = CHONG_MAP[person.yearZhi] === yearZhiToday;
-
-      const seed = y * 10000 + m * 100 + d + birthSeed(person);
-      const micro = ((seed * 9301 + 49297) % 13) - 6;
-
-      let total = 58 + rel.score + wxScore + pillarScore + jianchuBonus + micro;
-      if (isTaiSui) total -= 6;
-      if (isChongTaiSui) total -= 4;
-      if (jianchu === "破") total -= 4;
-      total = clamp(Math.round(total), 18, 96);
-
-      const career = clamp(total + (["成", "開", "定", "建"].includes(jianchu) ? 6 : 0) + (rel.key === "冲" ? -8 : 0) + ((seed % 7) - 3), 15, 98);
-      const wealth = clamp(total + (["滿", "成", "收", "開"].includes(jianchu) ? 7 : 0) + (person.preferWx.includes(dayWx) ? 5 : -3) + (((seed >> 2) % 7) - 3), 15, 98);
-      const social = clamp(total + (rel.key === "合" || rel.key === "三合" ? 10 : 0) + (rel.key === "害" || rel.key === "冲" ? -10 : 0) + (((seed >> 3) % 7) - 3), 15, 98);
-      const health = clamp(total + (jianchu === "破" || jianchu === "危" ? -10 : 4) + (rel.key === "刑" ? -6 : 0) + (((seed >> 4) % 7) - 3), 15, 98);
-      // 女生感情運：合日加分，冲害日更敏感
-      const love = clamp(
-        social + (isFemale ? 2 : 0) + (rel.key === "合" ? 4 : 0) + (rel.key === "冲" || rel.key === "害" ? -4 : 0) + (((seed >> 5) % 5) - 2),
-        15, 98
-      );
-
-      // 偏財運：橫財、獎金、副業、非固定收入（結合黃曆／六壬／奇門）
-      let pianExtra = 0;
-      if (["滿", "成", "收", "開"].includes(jianchu)) pianExtra += 8;
-      if (["破", "閉", "危", "執"].includes(jianchu)) pianExtra -= 10;
-      if ((yiji.yi || []).some(x => ["求財", "開市", "交易", "納財"].includes(x))) pianExtra += 6;
-      if ((yiji.ji || []).some(x => ["開市", "諸事不宜"].includes(x))) pianExtra -= 6;
-      if (rel.key === "合" || rel.key === "三合") pianExtra += 4;
-      if (rel.key === "冲" || rel.key === "害") pianExtra -= 7;
-      // 六壬：末傳/初傳為「我克」之財象略加（以年干五行為我）
-      if (liuren && liuren.sanchuan) {
-        const moWx = WUXING_ZHI[liuren.sanchuan.mo];
-        const chuWx = WUXING_ZHI[liuren.sanchuan.chu];
-        if (wuxingRelation(yearWx, moWx) === "我克" || wuxingRelation(yearWx, chuWx) === "我克") pianExtra += 5;
-        if (liuren.sanchuan.method.includes("返吟") || liuren.sanchuan.method.includes("伏吟")) pianExtra -= 4;
-      }
-      // 奇門：有開/生門吉方
-      if (qimen && qimen.lucky && /開門|生門/.test(qimen.lucky)) pianExtra += 6;
-      if (qimen && qimen.zhishi && /死門|驚門|傷門/.test(qimen.zhishi)) pianExtra -= 3;
-      if (person.preferWx.includes(dayWx)) pianExtra += 6;
-      if (person.avoidWx.includes(dayWx)) pianExtra -= 12;
-      if ((shiShenToday === "偏財" || shiShenToday === "正財") && person.avoidWx.includes(dayWx)) pianExtra -= 10;
-      if ((shiShenToday === "比肩" || shiShenToday === "正印" || shiShenToday === "偏印") && person.preferWx.includes(dayWx)) pianExtra += 6;
-
-      const pianCai = clamp(
-        total + pianExtra + (((seed >> 6) % 11) - 5) + (isFemale ? 1 : 0),
-        15,
-        98
-      );
-
+      const { dayGZ } = almanacCtx;
       const [by, bm, bd] = person.birthSolar.split("-").map(Number);
-      let age = y - by;
-      if (m < bm || (m === bm && d < bd)) age -= 1;
       const xuAge = y - by + 1;
-
-      const personYi = [];
-      const personJi = [];
-      const notes = [];
-
-      if (rel.key === "合" || rel.key === "三合") {
-        personYi.push("談合作、簽約、拜訪貴人", "團隊溝通、請求協助");
-        if (isFemale) personYi.push("約會談心、維繫感情、表達感謝");
-        else personYi.push("維繫人際、約見舊識");
-      } else if (rel.key === "冲") {
-        personJi.push("衝動決策、臨時變更重大行程", "與人硬碰硬爭執");
-        personYi.push("整理環境、處理積壓雜事", "適度運動紓壓");
-        notes.push(`今日與本命「${person.xiao}」相冲，情緒與行程易有意外波動，重大決定宜再緩一日。`);
-        if (isFemale) notes.push("感情上避免翻舊帳或突然攤牌，給彼此一點緩衝空間。");
-      } else if (rel.key === "害") {
-        personJi.push("輕信他人、私下傳話", "借貸擔保");
-        notes.push("六害之日，防小人與口舌；財物、合約多核對一遍。");
-      } else if (rel.key === "刑") {
-        notes.push("相刑日容易鑽牛角尖，遇事先深呼吸再回應。");
-        personYi.push("靜心閱讀、獨自完成文書工作");
-      } else if (rel.key === "值") {
-        personYi.push("自我檢視目標、規劃中長期方向");
-        notes.push("日支與本命相同，適合反思與調整節奏，不宜過度勞累。");
-      }
-
-      if (["成", "開", "滿", "定"].includes(jianchu) && rel.key !== "冲") {
-        personYi.push(isFemale ? "推進工作進度、學習進修" : "推進專案節點、簡報提案");
-        personYi.push("財務記帳、穩健理財配置");
-      }
-      if (["破", "閉", "危"].includes(jianchu)) {
-        personJi.push("開張、搬家、手術擇日（非急症）", "高風險投資、大額消費衝動");
-        if (isFemale) personJi.push("衝動購物宣洩情緒");
-      }
-      if (wealth >= 70) personYi.push("收取帳款、盤點資產");
-      if (pianCai >= 70) personYi.push("把握合理獎金／副業機會，小額試水即可");
-      if (pianCai < 45) personJi.push("彩券博弈、跟風投資、臨時大額借款");
-      if (career >= 70) personYi.push(isFemale ? "主動分享成果、溫柔堅持立場" : "主動回報進度、爭取能見度");
-      if ((isFemale ? love : social) >= 70) {
-        personYi.push(isFemale ? "與親友連結、用心陪伴另一半或閨密" : "聚會聯誼、溫和表達想法");
-      }
-      if (health < 50) {
-        personJi.push("熬夜、暴飲暴食、激烈高強度運動");
-        notes.push(isFemale ? "注意肩頸與睡眠，少滑手機、早點休息。" : "體力或腸胃較敏感，飲食清淡、提早休息。");
-      }
-
-      // 個人特質微調
-      if (person.traitDo) personYi.push(person.traitDo);
-      if (total < 50 && person.traitDont) personJi.push(person.traitDont);
-
-      if (isFemale && love < 50) {
-        personJi.push("因小事冷戰、過度解讀對方語氣");
-        notes.push("感情敏感日，先照顧自己情緒，再與人溝通。");
-      }
-
-      if (person.avoidWx.includes(dayWx)) {
-        notes.push(`今日五行偏${dayWx}，對${person.wxTone}略有壓力，穿${person.luckyColors.slice(0, 2).join("、")}色系衣物可略作調和。`);
-      } else if (person.preferWx.includes(dayWx)) {
-        notes.push(`今日五行${dayWx}與本命較合，可把握機會做事，幸運色：${person.luckyColors.join("、")}。`);
-      }
-
-      notes.push(`參考方位：${getDirections(dayGZ.gan)}；行事宜穩、忌躁。`);
-
-      if (isTaiSui) notes.push("本命年（值太歲）期間整體宜守不宜攻，今日更應低調務實。");
-      if (isChongTaiSui) notes.push("今年冲太歲，遇冲日更要避免意氣用事。");
-
-      const sharedYi = yiji.yi.filter(x => !["畋獵", "結網", "取漁", "斷蟻", "塞穴"].includes(x)).slice(0, 2);
-      const sharedJi = yiji.ji.filter(x => x !== "諸事不宜").slice(0, 2);
-      personYi.push(...sharedYi.map(x => `黃曆亦宜：${x}`));
-      personJi.push(...sharedJi.map(x => `黃曆亦忌：${x}`));
-
-      const uniq = (arr) => [...new Set(arr)].slice(0, 6);
-      const yi = uniq(personYi);
-      const ji = uniq(personJi);
-      if (ji.length === 0) ji.push("無特別大忌，仍避免意氣與僥倖");
-      if (notes.length === 0) notes.push("保持平常心，按計劃穩步執行即可。");
-
-      // 個人今日行動 → 併入「今日注意」最前方
-      const daily = almanacCtx.dailyAnalysis;
-      const personalActions = daily
-        ? buildPersonalDayActions(person, daily, rel, {
-            pianCai, health, career, wealth,
-            social: isFemale ? love : social
-          })
-        : [];
-      const notesMerged = uniq([...personalActions, ...notes]).slice(0, 8);
-
-      const level = luckLevel(total);
-      const who = `${person.birthYearGZ.full}${person.xiao}`;
-      let summary = "";
-      if (total >= 72) {
-        summary = isFemale
-          ? `整體運勢「${level}」。${who}今日氣場較順，${person.summaryTone}的敏銳與韌性正好派上用場；適合推進重要計畫，也適合溫柔連結感情，記得留時間照顧自己。`
-          : `整體運勢「${level}」。${who}今日氣場較順，${person.summaryTone}的細膩正好派上用場；適合把重要事情往前推進，記得見好就收、勿過度透支體力。`;
-      } else if (total >= 55) {
-        summary = `整體運勢「${level}」。宜穩中求進，把力氣花在可控的小事與細節上；不強求一次到位，積小勝為大勝。`;
-      } else if (total >= 40) {
-        summary = isFemale
-          ? `整體運勢「${level}」。今日較適合守成與內心整理，對外談判或感情重大對話可延後；多聽少辯，先安頓好自己的節奏。`
-          : `整體運勢「${level}」。今日較適合守成與內部整理，對外談判或高風險行動可延後；多聽少辯，保護好情緒與錢包。`;
-      } else {
-        summary = `整體運勢「${level}」。冲克較重，凡事留餘地：少做重大承諾、少與人硬碰，安全感來自節奏放慢與睡眠充足。`;
-      }
-
+      const age = y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
       const L = person.birthLunar;
-      const lunarShort = (L.isLeap ? "閏" : "") + LUNAR_MONTHS[L.month - 1] + "月" + LUNAR_DAYS[L.day - 1];
-
-      const tijiTip = buildTijiTip(person, {
-        jianchu, yiji, liuren, qimen, rel, dayGZ, pianCai,
-        qinglong: almanacCtx.qinglong
-      });
-
-      const huangji = computePersonHuangji(person, date);
-
-      const lottery = computeLotteryDay({
-        person,
-        dayGZ,
-        monthGZ: almanacCtx.monthGZ,
-        flowYearZhi: getYearGanZhi(ganZhiYear(y, m, almanacCtx.monthGZ.zhi)).zhi,
-        siJueLi: almanacCtx.siJueLi,
-        jieqi: getCurrentJieQiName(date)
-      });
+      const shiShen = HuangliEngine.shiShen(person.dayMaster, dayGZ.gan);
 
       return {
         person,
-        score: total,
-        level,
-        stars: starText(total),
-        relation: rel,
-        age,
-        xuAge,
-        birthDayPillar: birthDay.full,
-        birthYearPillar: person.birthYearGZ.full,
-        birthMonthPillar: person.birthMonthGZ.full,
-        lunarShort,
-        aspects: isFemale
-          ? [
-              { name: t("aspectCareer"), score: career },
-              { name: t("aspectWealth"), score: wealth },
-              { name: t("aspectSide"), score: pianCai },
-              { name: t("aspectLove"), score: love },
-              { name: t("aspectHealth"), score: health }
-            ]
-          : [
-              { name: t("aspectCareer"), score: career },
-              { name: t("aspectWealth"), score: wealth },
-              { name: t("aspectSide"), score: pianCai },
-              { name: t("aspectSocial"), score: social },
-              { name: t("aspectHealth"), score: health }
-            ],
-        yi,
-        ji,
-        notes: notesMerged,
-        personalActions,
-        summary,
-        tijiTip,
-        lottery,
-        relationPlain: relationPlainText(rel, dayGZ.zhi),
-        shiShenToday,
-        liuShen,
-        detMeta: {
-          dayMaster,
-          shiShen: shiShenToday,
-          shiShenPattern: (() => {
-            const sc = window.PERSONAL_SYSTEM && PERSONAL_SYSTEM.mapping && PERSONAL_SYSTEM.mapping.tenGodsScenarios;
-            return (sc && sc[shiShenToday] && sc[shiShenToday].pattern) || "";
-          })(),
-          zhiXing: jianchu,
-          tianShen: almanacCtx.qinglong && almanacCtx.qinglong.name,
-          xiYongHit: person.preferWx.includes(dayWx),
-          jiYongHit: person.avoidWx.includes(dayWx)
-        },
-        huangji,
+        score: null,
+        birthDayPillar: person.birthDayGZ.full,
+        lunarShort: (L.isLeap ? "閏" : "") + LUNAR_MONTHS[L.month - 1] + "月" + LUNAR_DAYS[L.day - 1],
+        lottery: computeLotteryDay({
+          person,
+          dayGZ,
+          monthGZ: almanacCtx.monthGZ,
+          flowYearZhi: flowDayPillars(date).yearGZ.zhi,
+          siJueLi: almanacCtx.siJueLi,
+          jieqi: getCurrentJieQiName(date)
+        }),
+        shiShen,
+        huangji: computePersonHuangji(person, date),
         chips: [
           `${t("zodiac")} ${person.xiao}`,
-          person.genderLabel ? `${t("gender")} ${person.gender === "female" ? t("female") : t("male")}` : null,
-          `${t("pillars")} ${person.birthYearGZ.full}${person.birthMonthGZ.full}${birthDay.full}${person.birthHourGZ ? person.birthHourGZ.full : ""}`,
-          `${t("yearPillar")} ${person.birthYearGZ.full}`,
-          `${t("monthPillar")} ${person.birthMonthGZ.full}`,
-          `${t("dayPillar")} ${birthDay.full}`,
-          `${t("hourPillar")} ${person.birthHourGZ ? person.birthHourGZ.full : (person.birthHour || "—")}`,
+          `${t("pillars")} ${person.baziLine}`,
           `${t("constellation")} ${person.constellation}`,
           `${t("xuAge")} ${xuAge}`,
           `${t("zhouAge")} ${age}`
-        ].filter(Boolean)
+        ]
       };
     }
 
@@ -4246,35 +3440,7 @@
       const dayGZ = getDayGanZhi(date);
       const jianchu = getJianChu(dayGZ.zhi, monthGZ.zhi);
       const qinglong = getQingLongShen(dayGZ.zhi, monthGZ.zhi);
-      // 宜忌：建除＋青龍＋冲煞＋日干；若 DB 有建除表可對齊
-      let yiji = buildDayYiji(jianchu, qinglong, dayGZ);
-      if (window.HUANGLI_DB && HUANGLI_DB.huangli && HUANGLI_DB.huangli.jianchuYiji) {
-        const baseYi = HUANGLI_DB.huangli.jianchuYiji[jianchu];
-        if (baseYi) {
-          // 以 DB 建除為底再疊加已算的冲煞／青龍項（取聯集前段）
-          const extraYi = yiji.yi.filter((x) => !(baseYi.yi || []).includes(x));
-          const extraJi = yiji.ji.filter((x) => !(baseYi.ji || []).includes(x));
-          yiji = {
-            yi: [...(baseYi.yi || []), ...extraYi].filter((v, i, a) => a.indexOf(v) === i).slice(0, 7),
-            ji: [...(baseYi.ji || []), ...extraJi].filter((v, i, a) => a.indexOf(v) === i).slice(0, 7),
-          };
-        }
-      }
-      const gods = getDayJiXiongShen(dayGZ.gan, dayGZ.zhi, monthGZ.zhi);
       const siJueLi = getSiJueLi(date);
-
-      // 四絕／四離日：加重忌事，並在宜忌中顯著標註
-      if (siJueLi) {
-        yiji.yi = ["靜守", "休整", "清理收納", ...yiji.yi.filter((x) => !["開市", "嫁娶", "動土", "出行", "安床"].includes(x))].slice(0, 6);
-        yiji.ji = [
-          siJueLi.label,
-          "開張開市",
-          "嫁娶訂盟",
-          "動土安葬",
-          "遠行赴任",
-          ...yiji.ji.filter((x) => x !== siJueLi.label)
-        ].slice(0, 8);
-      }
 
       const jieqi = getJieQi(date);
       let jieqiText = jieqi.isToday
@@ -4300,106 +3466,88 @@
         zhishenParts: formatZhishenParts(jianchu, qinglong),
         zhishenPlain: `建除${jianchu}日 · 青龍系${qinglong.name}（${qinglong.dao}）`,
         qinglong,
-        jishen: gods.jishen,
-        xiongshen: gods.xiongshen,
-        fangwei: getDirections(dayGZ.gan),
-        yi: yiji.yi,
-        ji: yiji.ji,
         pengzu: `${PENGZU[dayGZ.gan]}，${PENGZU[dayGZ.zhi]}`,
         pengzuAdvice: buildPengzuAdvice(dayGZ.gan, dayGZ.zhi),
         liuren: computeLiuRen(date, dayGZ),
         qimen: computeQimen(date, dayGZ),
         liuShen: getLiuShen(dayGZ.gan),
         // for personal
-        dayGZ, monthGZ, yearGZ, jianchu, yiji, qinglong
+        dayGZ, monthGZ, yearGZ, jianchu, qinglong
       };
-      // 每日分析（值神→宜忌→奇門→六壬→行動）須在個人運勢之前
-      base.dailyAnalysis = computeDailyAnalysis({
-        jianchu,
-        qinglong,
-        yiji,
-        liuren: base.liuren,
-        qimen: base.qimen,
-        fangwei: base.fangwei,
-        dayGZ,
-        siJueLi
-      });
-      // 四絕／四離：強制分析模式偏守，並插入顯著行動
-      if (siJueLi && base.dailyAnalysis) {
-        base.dailyAnalysis.mode = `${siJueLi.label}·宜避凶守`;
-        base.dailyAnalysis.modeKey = "guard";
-        const siAction = [
-          `【${siJueLi.label}】明日${siJueLi.jieqi}，今日氣機轉換：不宜開張、嫁娶、動土、遠行`,
-          `低調休息、清理舊務即可；重要決策與簽約盡量改到「${siJueLi.jieqi}」之後`,
-          ...(base.dailyAnalysis.actions || []).slice(0, 3)
-        ];
-        base.dailyAnalysis.actions = siAction.slice(0, 5);
-        if (base.dailyAnalysis.steps && base.dailyAnalysis.steps[0]) {
-          base.dailyAnalysis.steps = base.dailyAnalysis.steps.slice();
-          base.dailyAnalysis.steps[0] = Object.assign({}, base.dailyAnalysis.steps[0], {
-            content: `⚠ ${siJueLi.label}（明日${siJueLi.jieqi}）。` + base.dailyAnalysis.steps[0].content
-          });
-        }
-      }
       base.personals = PERSONS.map((person) => computePersonalFortune(date, base, person));
       return base;
     }
 
     function renderPersonCard(p) {
       const person = p.person;
+      const ok = p.score != null;
       const badgeShadow =
-        p.score >= 72 ? "0 0 0 1px rgba(31,107,58,0.5)" :
+        !ok ? "none" :
+        p.score >= 65 ? "0 0 0 1px rgba(31,107,58,0.5)" :
         p.score < 45 ? "0 0 0 1px rgba(155,28,28,0.55)" : "none";
       const genderClass = person.gender === "female" ? " female" : "";
-      const det = p.detMeta || null;
-      const detKeys = [t("tenGodPrefix"), t("jianchuPrefix"), t("zhishenPrefix"), t("xiuPrefix"), t("flowDayPrefix")];
 
       return `
         <section class="personal${genderClass}" aria-label="${person.label}${t("born")}">
           <div class="personal-head">
             <div class="who">
               ${person.titleHint}
-              <small>${person.label} ${t("born")} · ${t("lunar")}${p.lunarShort} · ${t("dayPillar")}${p.birthDayPillar}${det && det.dayMaster ? ` · ${t("dayMaster")}${det.dayMaster}` : ""}</small>
+              <small>${person.label} ${t("born")} · ${t("lunar")}${p.lunarShort} · ${t("dayPillar")}${p.birthDayPillar} · ${t("dayMaster")}${person.dayMaster}</small>
             </div>
             <div class="luck-badge" style="box-shadow:${badgeShadow}">
-              <span class="score">${p.score}</span>
-              <span class="level">${p.level}</span>
+              <span class="score">${ok ? p.score : "—"}</span>
+              <span class="level">${ok ? p.level : ""}</span>
             </div>
-            ${p.lottery ? `<div class="lottery-pill ${p.lottery.tier}">${p.lottery.kicker}</div>` : ""}
+            <div class="lottery-pill ${p.lottery.tier}">${p.lottery.kicker}</div>
           </div>
           <div class="personal-body">
-            ${p.lottery ? `
             <div class="lottery-banner ${p.lottery.tier}" role="status">
               <div class="lb-kicker">${p.lottery.kicker}</div>
               <div class="lb-title">${p.lottery.title}</div>
-              <div class="lb-why">${
-                p.lottery.tier === "avoid"
-                  ? (p.lottery.blocks || []).join(" · ")
-                  : (p.lottery.reasons || []).join(" · ")
-              }</div>
+              <div class="lb-why">${(p.lottery.tier === "avoid" ? p.lottery.blocks : p.lottery.reasons).join(" · ")}</div>
               ${p.lottery.hour ? `<div class="lb-why">${p.lottery.hour.text}</div>` : ""}
               <div class="lb-why">${p.lottery.tip}</div>
               <div class="lb-disc">${t("lotteryDisc")}</div>
             </div>
-            ` : ""}
-            <div class="profile-row">${p.chips.map(c => {
-              const isDet = typeof c === "string" && detKeys.some((k) => c.startsWith(k));
-              return `<span class="chip${isDet ? " det" : ""}">${c}</span>`;
-            }).join("")}</div>
-            ${det ? `
+            ${ok ? `
+            <p class="summary-text">${p.summary}</p>
+            <div class="aspect-grid five">
+              ${p.aspects.map((a) => `
+                <div class="aspect">
+                  <div class="a-name">${a.name}</div>
+                  <div class="a-score">${a.score} ${t("scoreUnit")}</div>
+                  <div class="a-bar"><i style="width:${a.score}%"></i></div>
+                  ${a.why.map((w) => `<div class="a-why">${w}</div>`).join("")}
+                </div>
+              `).join("")}
+            </div>
             <div class="det-meta">
-              <div class="dm"><span class="k">${t("shiShen")}</span><span class="v">${det.shiShen || "—"}</span></div>
-              ${det.shiShenPattern ? `<div class="dm full"><span class="k">${t("shiShenPattern")}</span><span class="v">${det.shiShenPattern}</span></div>` : ""}
-              <div class="dm"><span class="k">${t("jianchuShen")}</span><span class="v">${det.zhiXing || "—"} · ${det.tianShen || "—"}</span></div>
-              <div class="dm"><span class="k">${t("xiu28")}</span><span class="v">${det.xiu || "—"}${det.xiuLuck ? "（" + det.xiuLuck + "）" : ""}</span></div>
-              <div class="dm"><span class="k">${t("xiJi")}</span><span class="v">${det.xiYongHit ? t("xiHit") : det.jiYongHit ? t("jiHit") : t("neutral")}</span></div>
-              ${det.tcm ? `<div class="dm full"><span class="k">${t("jysPersonal")} · ${det.tcm.jieqi || ""}</span><span class="v">${det.tcm.wx || ""}（${det.tcm.zang || ""}）— ${det.tcm.advice || ""}</span></div>` : ""}
+              <div class="dm full"><span class="k">${t("todayTheme")}</span><span class="v">${p.theme}</span></div>
+              <div class="dm full"><span class="k">${t("backdrop")}</span><span class="v">${p.backdrop}</span></div>
             </div>
-            ` : ""}
-            <div class="relation-box">
-              ${p.relation.label}　<span class="stars">${p.stars}</span>
-              ${p.relationPlain ? `<div class="rel-plain">${p.relationPlain}</div>` : ""}
+            <div class="advice-block do">
+              <h4>${t("doTitle")}</h4>
+              <ul>${p.yi.map((x) => `<li>${x}</li>`).join("")}</ul>
             </div>
+            <div class="advice-block dont">
+              <h4>${t("dontTitle")}</h4>
+              <ul>${p.ji.map((x) => `<li>${x}</li>`).join("")}</ul>
+            </div>
+            <div class="advice-block note">
+              <h4>${t("noteTitle")}</h4>
+              <ul>${p.notes.map((x) => `<li>${x}</li>`).join("")}</ul>
+            </div>
+            <div class="tiji-tip">
+              <span class="tiji-label">${t("tijiLabel")}</span>
+              ${p.tip}
+            </div>
+            <details class="why-box">
+              <summary>${t("whyTitle")}</summary>
+              <ul>${p.why.map(([label, pts]) => `<li><span>${label}</span><b class="${pts > 0 ? "up" : "down"}">${pts > 0 ? "+" : "−"}${Math.abs(pts).toFixed(1)}</b></li>`).join("")}</ul>
+              <p>${t("whyNote")}</p>
+            </details>
+            ` : `<p class="summary-text">${t("noFacts")}</p>`}
+            <div class="profile-row">${p.chips.map((c) => `<span class="chip">${c}</span>`).join("")}</div>
             ${p.huangji ? `
             <div class="huangji-box">
               <h4>${t("huangjiTitle")}</h4>
@@ -4426,34 +3574,6 @@
               </div>
             </div>
             ` : ""}
-            <div class="aspect-grid five">
-              ${p.aspects.map(a => `
-                <div class="aspect">
-                  <div class="a-name">${a.name}</div>
-                  <div class="a-score">${a.score} ${t("scoreUnit")}</div>
-                  <div class="a-bar"><i style="width:${a.score}%"></i></div>
-                  <div class="a-stars">${starText(a.score)}</div>
-                </div>
-              `).join("")}
-            </div>
-            <div class="advice-block do">
-              <h4>${t("doTitle")}</h4>
-              <ul>${p.yi.map((x) => `<li>${x}</li>`).join("")}</ul>
-            </div>
-            <div class="advice-block dont">
-              <h4>${t("dontTitle")}</h4>
-              <ul>${p.ji.map((x) => `<li>${x}</li>`).join("")}</ul>
-            </div>
-            <div class="advice-block note">
-              <h4>${t("noteTitle")}</h4>
-              <ul>${p.notes.map((x) => `<li>${x}</li>`).join("")}</ul>
-            </div>
-            <p class="summary-text">${p.summary}</p>
-            <div class="tiji-tip">
-              <span class="tiji-label">${t("tijiLabel")}</span>
-              ${p.tijiTip || (window.I18N && I18N.isJa() ? "今日は稳を主とし、流れに従えば十分です。" : "今日以穩為主，順勢而為即可。")}
-            </div>
-            ${p.engineSource ? `<div class="source-tag">${t("sourcePrefix")}${p.engineSource}</div>` : ""}
           </div>
         </section>
       `;
@@ -4548,142 +3668,41 @@
       }
     }
 
-    /** 以確定性 JSON + 映射庫覆蓋／強化個人運勢（雙層架構） */
-    async function enrichPersonalsWithEngine(date, personals) {
-      if (!window.PersonalFortuneEngine || typeof PersonalFortuneEngine.getPersonalFortune !== "function") {
-        return personals;
+    /* ---------- 日課資料（data/daily-facts-YYYY.json） ---------- */
+    const factsCache = {};
+    async function loadFacts(date) {
+      const y = date.getFullYear();
+      if (!PERSONAL_SYSTEM.dailyFactsYears.includes(y)) return null;
+      factsCache[y] ||= fetch(`data/daily-facts-${y}.json`).then((res) => {
+        if (!res.ok) throw new Error(`daily facts ${y}: ${res.status}`);
+        return res.json();
+      });
+      try {
+        return (await factsCache[y])[toDateKey(date)] || null;
+      } catch (err) {
+        delete factsCache[y]; // 離線時抓不到，恢復連線後可重試
+        console.warn(err);
+        return null;
       }
-      const uniq = (arr) => [...new Set((arr || []).filter(Boolean))];
-      const out = [];
-      for (const base of personals) {
-        try {
-          const eng = await PersonalFortuneEngine.getPersonalFortune(base.person.id, date);
-          if (!eng) {
-            out.push(base);
-            continue;
-          }
-          const relMain = (eng.relations && eng.relations[0]) || null;
-          const relation = relMain
-            ? {
-                key: relMain.type,
-                natalZhi: relMain.natalZhi || "",
-                pillar: relMain.pillar,
-                label: relMain.detail
-                  ? `${relMain.pillar && relMain.pillar !== "-" ? relMain.pillar + "柱 · " : ""}${relMain.detail}`
-                  : `本命與流日${relMain.type}`,
-                score: typeof eng.relationScore === "number" ? eng.relationScore : (relMain.score || 0)
-              }
-            : base.relation;
+    }
 
-          const isJa = window.I18N && I18N.isJa();
-          const workYi = (eng.workTips || []).map((tip) =>
-            isJa ? `十神（向く）：${tip}` : `十神宜：${tip}`
-          );
-          const lifeYi = (eng.lifeTips || []).map((tip) =>
-            isJa ? `生活：${tip}` : `生活：${tip}`
-          );
-          const yiModern = eng.yiModern || [];
-          const cautions = eng.cautions || [];
-          const yi = uniq([...workYi, ...lifeYi, ...yiModern, ...(base.yi || [])]).slice(0, 7);
-          const ji = uniq([...cautions, ...(base.ji || [])]).slice(0, 7);
-          const notes = uniq([...(eng.actions || []), ...(base.notes || [])]).slice(0, 8);
+    /** 大運、流年、流月相對於本人的十神 */
+    function backdropText(person, date, fact) {
+      const god = (gz) => `${gz}（${HuangliEngine.shiShen(person.dayMaster, gz[0])}）`;
+      const run = person.daYun.find((x) => date.getFullYear() >= x.from && date.getFullYear() <= x.to);
+      return [run && `${t("daYun")}${god(run.gz)}`, `${t("flowYear")}${god(fact.yearGZ)}`, `${t("flowMonth")}${god(fact.monthGZ)}`]
+        .filter(Boolean).join(" · ");
+    }
 
-          const tcm = eng.tcm
-            ? { ...eng.tcm, jieqi: (eng.llmPayload && eng.llmPayload.deterministic && eng.llmPayload.deterministic.prevJieQi) || "" }
-            : null;
-          // prevJieQi from deterministic pack
-          const detP = eng.llmPayload && eng.llmPayload.deterministic ? eng.llmPayload.deterministic : {};
-          if (tcm && detP.prevJieQi) tcm.jieqi = detP.prevJieQi;
-
-          const who = `${base.birthYearPillar}${base.person.xiao}`;
-          let summary = base.summary;
-          if (isJa) {
-            if (eng.score >= 72) {
-              summary = `全体運勢「${eng.level}」。${who}の今日の流日十神は「${eng.shiShen}」、建除は「${eng.zhiXing}」。気場は開き気味。十神の場面に沿って進め、良いところで切り上げを。`;
-            } else if (eng.score >= 55) {
-              summary = `全体運勢「${eng.level}」。十神「${eng.shiShen}」の日。可控な細部とマッピング提案に力を、一度に完璧を求めない。`;
-            } else if (eng.score >= 40) {
-              summary = `全体運勢「${eng.level}」。建除「${eng.zhiXing}」と刑冲合害は守りの気配。対外交渉は延ばし、リズムを整える。`;
-            } else {
-              summary = `全体運勢「${eng.level}」。冲克や凶煞が重め。重大な約束や正面衝突を控え、安全は減速と再確認から。`;
-            }
-          } else if (eng.score >= 72) {
-            summary = `整體運勢「${eng.level}」。${who}今日流日十神為「${eng.shiShen}」、建除「${eng.zhiXing}」；氣場偏開，可依十神場景積極推進，仍見好就收。`;
-          } else if (eng.score >= 55) {
-            summary = `整體運勢「${eng.level}」。十神「${eng.shiShen}」日，宜把力氣放在可控細節與映射建議上，不強求一次到位。`;
-          } else if (eng.score >= 40) {
-            summary = `整體運勢「${eng.level}」。建除「${eng.zhiXing}」與刑冲合害偏守，對外談判可延後，先安頓節奏。`;
-          } else {
-            summary = `整體運勢「${eng.level}」。冲克或凶煞較重，少做重大承諾、少硬碰；安全感來自放慢與覆核。`;
-          }
-
-          // 分項：以精算總分微調，保留維度差異
-          const delta = eng.score - base.score;
-          const clampS = (n) => Math.max(15, Math.min(98, Math.round(n)));
-          const aspects = (base.aspects || []).map((a) => ({
-            ...a,
-            score: clampS(a.score + delta * 0.55)
-          }));
-
-          const scMap = window.PERSONAL_SYSTEM && PERSONAL_SYSTEM.mapping && PERSONAL_SYSTEM.mapping.tenGodsScenarios;
-          const shiShenPattern = (scMap && eng.shiShen && scMap[eng.shiShen] && scMap[eng.shiShen].pattern) || "";
-          const liuShenEng = getLiuShen((detP.flowDay && detP.flowDay[0]) || "");
-          const detChips = [
-            eng.shiShen ? `${t("tenGodPrefix")} ${eng.shiShen}` : null,
-            liuShenEng && liuShenEng.name ? `${t("liuShenPrefix")} ${liuShenEng.name}` : null,
-            eng.zhiXing ? `${t("jianchuPrefix")} ${eng.zhiXing}` : null,
-            eng.tianShen ? `${t("zhishenPrefix")} ${eng.tianShen}` : null,
-            eng.xiu ? `${t("xiuPrefix")} ${eng.xiu}` : null,
-            detP.flowDay ? `${t("flowDayPrefix")} ${detP.flowDay}` : null
-          ].filter(Boolean);
-
-          const chipRe = new RegExp(
-            `^(${t("tenGodPrefix")}|${t("jianchuPrefix")}|${t("zhishenPrefix")}|${t("xiuPrefix")}|${t("flowDayPrefix")}|${t("liuShenPrefix")}|十神|建除|值神|星宿|流日|六神)`
-          );
-          const chips = uniq([...(base.chips || []).filter((c) => !chipRe.test(c)), ...detChips]);
-
-          const tijiTip = (eng.actions || []).slice(0, 3).join("；") || base.tijiTip;
-
-          out.push({
-            ...base,
-            score: eng.score,
-            level: eng.level,
-            stars: starText(eng.score),
-            relation,
-            aspects,
-            yi: yi.length ? yi : base.yi,
-            ji: ji.length ? ji : base.ji,
-            notes: notes.length ? notes : base.notes,
-            personalActions: eng.actions || base.personalActions,
-            summary,
-            tijiTip,
-            chips,
-            detMeta: {
-              dayMaster: detP.dayMaster || "",
-              shiShen: eng.shiShen,
-              shiShenPattern,
-              zhiXing: eng.zhiXing,
-              tianShen: eng.tianShen,
-              tianShenType: eng.tianShenType,
-              xiu: eng.xiu,
-              xiuLuck: eng.xiuLuck,
-              xiYongHit: !!detP.xiYongHit,
-              jiYongHit: !!detP.jiYongHit,
-              tcm
-            },
-            engineSource: eng.source || "lunar_python+mapping-db",
-            llmPayload: eng.llmPayload || null,
-            relationPlain: relationPlainText(
-              relation || base.relation || {},
-              (detP.flowDay && detP.flowDay[1]) || ""
-            ) || base.relationPlain
-          });
-        } catch (err) {
-          console.warn("PersonalFortuneEngine enrich fail", base.person && base.person.id, err);
-          out.push(base);
-        }
-      }
-      return out;
+    function applyFacts(date, data, pack) {
+      const { fact } = pack;
+      data.fact = fact;
+      data.personals = data.personals.map((p) => ({
+        ...p,
+        ...Daily.person(p.person, pack.personals[p.person.id], fact, p.lottery),
+        backdrop: backdropText(p.person, date, fact)
+      }));
+      data.dailyAnalysis = Daily.analysis(data, fact);
     }
 
     /** 節氣養生區塊：確定性節氣名 + JSON 養生庫 */
@@ -4712,26 +3731,17 @@
       const box = document.getElementById("jieqiYangsheng");
       if (box && pack.isToday) box.open = true;
 
-      bodyEl.innerHTML = JieqiYangsheng.renderHtml(pack);
+      const today = almanacData && almanacData.fact ? Daily.yangsheng(almanacData.fact) : [];
+      bodyEl.innerHTML =
+        (today.length ? `<dl class="jys-today">${today.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : "") +
+        `<details class="jys-more"><summary>${t("jysMore", { name: pack.name })}</summary>${JieqiYangsheng.renderHtml(pack)}</details>`;
     }
 
     /** 單日完整結果：畫面卡片與彩券看板共用 */
     async function computeDay(date) {
-      let data = computeAlmanac(date);
-      // 開源資料庫＋天時引擎：強化每日分析／兩人運勢（配合節氣旺衰、十神喜用）
-      if (window.HuangliEngine && typeof HuangliEngine.enhanceAlmanac === "function") {
-        try {
-          data = HuangliEngine.enhanceAlmanac(data);
-        } catch (err) {
-          console.warn("HuangliEngine enhance failed", err);
-        }
-      }
-      // 雙層架構：確定性 facts + 映射語意覆蓋個人運勢
-      try {
-        data.personals = await enrichPersonalsWithEngine(date, data.personals || []);
-      } catch (err) {
-        console.warn("personal enrich failed", err);
-      }
+      const data = computeAlmanac(date);
+      const pack = await loadFacts(date);
+      if (pack) applyFacts(date, data, pack);
       return data;
     }
 
@@ -4780,9 +3790,17 @@
       document.getElementById("zhishenJianchu").innerHTML = zs.jianchuHtml;
       document.getElementById("zhishenQinglong").innerHTML = zs.qinglongHtml;
       document.getElementById("zhishenDao").innerHTML = zs.daoHtml;
-      document.getElementById("jishen").textContent = data.jishen;
-      document.getElementById("xiongshen").textContent = data.xiongshen;
-      document.getElementById("fangwei").textContent = data.fangwei;
+      const { fact } = data;
+      const godList = (names) => names.map((g) => {
+        const name = Daily.bare(g);
+        return `<span class="god${g.endsWith("*") ? " sure" : ""}">${name}${Daily.SPIRIT[name] ? `<small>${Daily.SPIRIT[name]}</small>` : ""}</span>`;
+      }).join("");
+      document.getElementById("jishen").innerHTML = fact ? godList(fact.jiShen) : "—";
+      document.getElementById("xiongshen").innerHTML = fact ? godList(fact.xiongSha) : "—";
+      document.getElementById("fangwei").textContent = fact ? `喜神${fact.posXi} · 福神${fact.posFu} · 財神${fact.posCai}` : "—";
+      document.getElementById("xiu").textContent = fact ? `${fact.xiu}宿（${fact.xiuLuck}）` : "—";
+      document.getElementById("jishi").textContent =
+        Daily.goodHours(data.dayGZ.zhi).map((h) => `${h.zhi}（${h.god}）`).join("、");
       document.getElementById("pengzu").textContent = data.pengzu;
       const pengzuAdviceEl = document.getElementById("pengzuAdvice");
       const pengzuAdviceText = document.getElementById("pengzuAdviceText");
@@ -4797,7 +3815,7 @@
       }
 
       // 每日分析 + 今日行動（置於日辰要覽上方）
-      const da = data.dailyAnalysis;
+      const da = data.dailyAnalysis || { mode: "—", steps: [], actions: [t("noFacts")] };
       document.getElementById("daMode").textContent = da.mode;
       document.getElementById("daSteps").innerHTML = da.steps.map((s, i) => `
         <div class="da-step">
@@ -4867,10 +3885,16 @@
       `).join("");
       document.getElementById("qmNote").textContent = qm.note;
 
-      const yiList = document.getElementById("yiList");
-      const jiList = document.getElementById("jiList");
-      yiList.innerHTML = data.yi.map(t => `<span class="tag">${t}</span>`).join("");
-      jiList.innerHTML = data.ji.map(t => `<span class="tag">${t}</span>`).join("");
+      const xj = fact ? fact.xj : { yy: [], y1: [], sp: [], j1: [], jj: [] };
+      const tags = (both, one) => [
+        ...both.map((n) => `<span class="tag sure">${Daily.topicName(n)}</span>`),
+        ...one.map((n) => `<span class="tag">${Daily.topicName(n)}</span>`)
+      ].join("") || `<span class="tag-none">${t("none")}</span>`;
+      document.getElementById("yiList").innerHTML = tags(xj.yy, xj.y1);
+      document.getElementById("jiList").innerHTML = tags(xj.jj, xj.j1);
+      document.getElementById("yijiSplit").textContent = xj.sp.length ? `${t("yijiSplit")}${xj.sp.map(Daily.topicName).join("、")}` : "";
+      document.getElementById("yijiRaw").innerHTML = fact
+        ? `<p><b>${t("yi")}</b> ${fact.yi.join("、") || "—"}</p><p><b>${t("ji")}</b> ${fact.ji.join("、") || "—"}</p>` : "—";
 
       document.getElementById("personalList").innerHTML =
         data.personals.map(renderPersonCard).join("");

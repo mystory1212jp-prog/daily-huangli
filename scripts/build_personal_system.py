@@ -1,30 +1,34 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-確定性計算層：以 lunar_python（開源）精算黃曆日課＋個人八字互動。
-語意映射層資料：十神→現代場景、神煞→情緒能量、節氣→養生。
+日課與兩人運勢的建置。
+
+- lunar_python：干支、節氣、通書宜忌與神煞
+- cnlunar：依《欽定協紀辨方書》的宜忌與等第，作為第二套獨立來源
+- fortune.py：兩人計分規則
 
 輸出：
   data/mapping-db.json
   data/personal-bazi.json
-  data/daily-facts-YYYY.json  (按年拆分，體積可控)
-  lib/personal-system.js      (映射＋語意轉譯，供前端)
+  data/daily-facts-YYYY.json  (按年拆分)
+  lib/personal-system.js      (命主設定與對照表，供前端)
 """
 from __future__ import annotations
 
 import json
-import os
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
 
+import cnlunar
+import fortune
 from lunar_python import Solar
-from lunar_python.util import LunarUtil
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 LIB = ROOT / "lib"
 SETTINGS = json.loads((ROOT / "config" / "settings.json").read_text(encoding="utf-8"))
-SCORING = SETTINGS["scoring"]
+FORTUNE = SETTINGS["fortune"]
 DATA.mkdir(exist_ok=True)
 LIB.mkdir(exist_ok=True)
 
@@ -57,16 +61,6 @@ SANXING_GROUPS = [
 ]
 ZIXING = {"辰", "午", "酉", "亥"}
 
-WX = {
-    "甲": "木", "乙": "木", "丙": "火", "丁": "火", "戊": "土",
-    "己": "土", "庚": "金", "辛": "金", "壬": "水", "癸": "水",
-}
-WX_Z = {
-    "子": "水", "丑": "土", "寅": "木", "卯": "木", "辰": "土", "巳": "火",
-    "午": "火", "未": "土", "申": "金", "酉": "金", "戌": "土", "亥": "水",
-}
-SX = list("鼠牛虎兔龍蛇馬羊猴雞狗豬")
-DZ = list("子丑寅卯辰巳午未申酉戌亥")
 
 # lunar_python 多為簡體，前端繁體 UI 需對齊（單字表）
 S2T = str.maketrans({
@@ -175,12 +169,11 @@ SANHUI_GROUPS = [{"寅", "卯", "辰"}, {"巳", "午", "未"}, {"申", "酉", "�
 
 
 def zhi_relations(my_zhi: str, day_zhi: str) -> list[dict]:
-    """本命一支與流日支的關係；分數取自 config/settings.json。"""
-    pts = SCORING["relations"]
+    """本命一支與流日支的關係。"""
     rels = []
 
     def add(kind: str, detail: str) -> None:
-        rels.append({"type": kind, "detail": detail, "score": pts[kind]})
+        rels.append({"type": kind, "detail": detail})
 
     def same_group(groups) -> bool:
         return my_zhi != day_zhi and any(my_zhi in g and day_zhi in g for g in groups)
@@ -202,200 +195,15 @@ def zhi_relations(my_zhi: str, day_zhi: str) -> list[dict]:
     # 僅兩支同方、未成全局，力量弱；已有其他關係時不重複計
     if not rels and same_group(SANHUI_GROUPS):
         add("三會", f"{my_zhi}與{day_zhi}三會")
-    if not rels:
-        add("平", "無明顯刑冲合害")
     return rels
 
 
-def shi_shen(day_master: str, gan: str) -> str:
-    key = day_master + gan
-    return LunarUtil.SHI_SHEN.get(key, "比肩")
-
-
 def build_mapping_db() -> dict:
-    """三維度映射庫（語意轉譯層用）。"""
+    """地支關係與六神的白話對照。"""
     return {
         "meta": {
             "name": "personal-mapping-db",
-            "version": "2.0.0",
-            "architecture": "deterministic + semantic mapping (offline template; JSON-ready for Batch LLM)",
-        },
-        # 1) 十神 → 現代生活場景＋格局白話（子平通用，非講稿原文）
-        "tenGodsScenarios": {
-            "比肩": {
-                "themes": ["團隊協作", "同儕競爭", "自我主張"],
-                "work": ["分工對齊", "開源社群交流", "pair programming"],
-                "life": ["與友人聚會", "運動結伴"],
-                "caution": ["控制衝動消費（如升級硬體）", "避免與同事搶功"],
-                "pattern": "同黨幫身。人多好辦事，也容易搶功、意氣消費。宜分工，忌硬比。",
-                "lotteryHint": "幫身較能任財，可小注；若再遇冲害則改日。",
-            },
-            "劫財": {
-                "themes": ["資源爭奪", "破財風險", "衝動"],
-                "work": ["協調資源分配", "慎接非職責外請求"],
-                "life": ["少衝動下單", "慎與人合夥金流"],
-                "caution": ["避免臨時大額消費", "不輕易擔保借貸"],
-                "pattern": "爭財之象。錢來得快去得也快，易為人破財。",
-                "lotteryHint": "劫財日不宜加碼、擔保；樂透多半是漏財不是橫財。",
-            },
-            "食神": {
-                "themes": ["研發產出", "享受表達", "才藝"],
-                "work": ["寫 Code 解 Bug", "技術分享", "文件撰寫"],
-                "life": ["享受美食", "輕鬆創作", "嗜好時間"],
-                "caution": ["別只玩樂忘進度", "輸出要有交付節點"],
-                "pattern": "福神、食祿、才藝。身旺食神生財為福；身弱食多反累。",
-                "lotteryHint": "食神合喜用可小試手氣；身弱或觸忌則把福氣用在正業。",
-            },
-            "傷官": {
-                "themes": ["企劃提案", "創新批判", "表現慾"],
-                "work": ["企劃提案", "重構優化", "簡報表達"],
-                "life": ["創意動手", "風格表達"],
-                "caution": ["言談避免頂撞主管", "批評要給替代方案"],
-                "pattern": "聰明外露、不服管。可創新表達；見官易禍，言談放柔。",
-                "lotteryHint": "傷官日心思活，不宜意氣下單；合喜用才考慮小注。",
-            },
-            "正財": {
-                "themes": ["正當收入", "務實理財", "工作酬勞"],
-                "work": ["收款對帳", "穩健推進本職", "記帳結案"],
-                "life": ["規劃預算", "生活開銷盤點"],
-                "caution": ["別好高騖遠", "少碰高風險投資"],
-                "pattern": "工資、正當收入。身旺可理財收款；身弱見財反被拖累。",
-                "lotteryHint": "正財宜收帳記帳，不是搏頭獎的日子。",
-            },
-            "偏財": {
-                "themes": ["橫財機會", "副業", "人脈財"],
-                "work": ["副業嘗試", "商務交際", "專案獎金機會"],
-                "life": ["人脈維護", "小額試水機會"],
-                "caution": ["可小試勿梭哈", "設停損"],
-                "pattern": "橫財、人脈財。身旺且財為喜用才宜小試；財為忌神則是誘餌。",
-                "lotteryHint": "須合喜用才買；觸忌神則橫財來了身扛不住。",
-            },
-            "正官": {
-                "themes": ["專案管理", "規範責任", "體制內表現"],
-                "work": ["專案管理", "行政合規", "與主管對齊 KPI"],
-                "life": ["守規矩行程", "公眾形象"],
-                "caution": ["壓力來自規範", "別遲到違規"],
-                "pattern": "責任、體制、名聲。宜守規矩見主管；身弱官重壓力大。",
-                "lotteryHint": "正官日宜辦正事，不宜博弈僥倖。",
-            },
-            "七殺": {
-                "themes": ["高壓決策", "挑戰", "競爭"],
-                "work": ["高壓決策", "處理客訴／危機", "挑戰性任務"],
-                "life": ["高強度運動洩壓", "少硬碰硬衝突"],
-                "caution": ["情緒易衝", "部署上線需雙重檢查"],
-                "pattern": "壓力、挑戰。制化得宜能成事；殺重無制宜守。",
-                "lotteryHint": "七殺克身之日不宜搏頭獎，先護身再談財。",
-            },
-            "正印": {
-                "themes": ["學習進修", "貴人靠山", "覆核"],
-                "work": ["系統架構學習", "證照考試準備", "覆核合約帳務"],
-                "life": ["閱讀文獻", "求助前輩"],
-                "caution": ["別過度依賴他人", "學習要落地"],
-                "pattern": "貴人、學業、靠山。宜學習求助；印旺怕財來破。",
-                "lotteryHint": "印星生身得助，可小注；見財破印則改日。",
-            },
-            "偏印": {
-                "themes": ["偏門靈感", "研究", "非主流技能"],
-                "work": ["研究冷門技術", "讀文件挖細節", "獨立分析"],
-                "life": ["獨處充電", "興趣鑽研"],
-                "caution": ["防多學不精", "靈感需整理成產出"],
-                "pattern": "偏門技能、孤獨研究。靈感多；見食神易卡住產出。",
-                "lotteryHint": "偏印日適合研究，不適合跟風買彩。",
-            },
-        },
-        # 2) 神煞 → 情緒／能量
-        "shenShaEnergy": {
-            "天乙貴人": {"energy": "得貴人", "modern": "遇技術瓶頸易得開源社群或前輩指點", "tone": "吉"},
-            "天德": {"energy": "化解", "modern": "出錯較易被原諒，適合補救與協調", "tone": "吉"},
-            "月德": {"energy": "平和", "modern": "氣氛較順，適合溝通與收斂成果", "tone": "吉"},
-            "天德合": {"energy": "助緣", "modern": "合作與文書較易過關", "tone": "吉"},
-            "月德合": {"energy": "助緣", "modern": "人際潤滑，適合請客維繫", "tone": "吉"},
-            "天喜": {"energy": "喜慶", "modern": "適合慶祝小里程碑、對外展示成果", "tone": "吉"},
-            "紅鸞": {"energy": "桃花", "modern": "社交活躍，注意公私分明", "tone": "中"},
-            "文昌": {"energy": "文思", "modern": "適合寫文件、考試、簡報", "tone": "吉"},
-            "驛馬": {"energy": "動盪", "modern": "奔波出差、行程多變，預留緩衝", "tone": "中"},
-            "華蓋": {"energy": "孤清", "modern": "適合獨處深工，少湊熱鬧", "tone": "中"},
-            "羊刃": {"energy": "急躁鋒利", "modern": "情緒易急，伺服器部署或網路線材操作需避免粗心", "tone": "凶"},
-            "飛刃": {"energy": "衝動", "modern": "手腳易快易錯，剪線、搬機、動刀事前確認", "tone": "凶"},
-            "災煞": {"energy": "驚擾", "modern": "少爭辯、少試險操作，注意交通", "tone": "凶"},
-            "劫煞": {"energy": "耗損", "modern": "防臨時破財與資料遺失，先備份", "tone": "凶"},
-            "歲破": {"energy": "動盪", "modern": "大事緩決，避免硬推變革", "tone": "凶"},
-            "月破": {"energy": "耗泄", "modern": "不宜開張簽約，適合收尾清理", "tone": "凶"},
-            "大耗": {"energy": "破財", "modern": "控管支出，少升級非必要設備", "tone": "凶"},
-            "天火": {"energy": "急火", "modern": "防火防災，少熬夜動肝火", "tone": "凶"},
-            "五虛": {"energy": "虛弱", "modern": "體力一般，深度工作穿插休息", "tone": "凶"},
-            "血忌": {"energy": "血光", "modern": "非必要不做侵入性醫療、激烈運動", "tone": "凶"},
-            "重日": {"energy": "反覆", "modern": "文件與設定易重複改動，做版本管理", "tone": "中"},
-            "復日": {"energy": "反覆", "modern": "舊案重啟，適合複盤非新開", "tone": "中"},
-            "陰德": {"energy": "暗助", "modern": "默默做好事有回報，適合幕後支援", "tone": "吉"},
-            "三合": {"energy": "聚合", "modern": "團隊氣場合，適合開會對齊", "tone": "吉"},
-            "明堂": {"energy": "黃道開朗", "modern": "適合見人提案、公開場合", "tone": "吉"},
-            "金匱": {"energy": "財庫", "modern": "適合談錢、對帳、簽合理合約", "tone": "吉"},
-            "玉堂": {"energy": "文貴", "modern": "適合文書、學習、面試", "tone": "吉"},
-            "司命": {"energy": "安神", "modern": "適合祈福靜心、整理待辦", "tone": "吉"},
-            "天刑": {"energy": "刑忌", "modern": "少爭執訴訟，言詞謹慎", "tone": "凶"},
-            "朱雀": {"energy": "口舌", "modern": "郵件／訊息先冷卻再送，防口角", "tone": "凶"},
-            "白虎": {"energy": "剛烈", "modern": "防衝突與意外，操作硬體要穩", "tone": "凶"},
-            "天牢": {"energy": "拘滯", "modern": "易卡關，先解鎖阻塞再開工", "tone": "凶"},
-            "玄武": {"energy": "暗耗", "modern": "防詐騙釣魚、檢查權限與備份", "tone": "凶"},
-            "勾陳": {"energy": "糾纏", "modern": "舊案拖延，今日清一件積壓", "tone": "凶"},
-            "青龍": {"energy": "生發", "modern": "適合開啟新任務、求進展", "tone": "吉"},
-            "默认吉": {"energy": "平順", "modern": "氣場尚可，按計畫執行", "tone": "吉"},
-            "默认凶": {"energy": "收斂", "modern": "少開新局，以守成為主", "tone": "凶"},
-        },
-        # 3) 節氣 × 五行養生（中醫）
-        "solarTermTcm": {
-            "立春": {"wx": "木", "zang": "肝膽", "advice": "舒展筋骨、少熬夜；飲食可偏綠葉與略酸以疏肝"},
-            "雨水": {"wx": "木", "zang": "肝", "advice": "潤燥護肝，作息規律，適合溫和拉伸"},
-            "驚蟄": {"wx": "木", "zang": "肝", "advice": "氣機升發，宜早起活動，避免暴怒"},
-            "春分": {"wx": "木", "zang": "肝膽", "advice": "陰陽平衡，作息勿極端，飲食清淡"},
-            "清明": {"wx": "木", "zang": "肝", "advice": "外出踏青舒肝，防過敏，少油膩"},
-            "穀雨": {"wx": "土濕", "zang": "脾", "advice": "祛濕健脾，少生冷，可紅豆薏仁類"},
-            "立夏": {"wx": "火", "zang": "心", "advice": "養心安神，少大怒大喜，午間可小憩"},
-            "小滿": {"wx": "火濕", "zang": "心脾", "advice": "防濕熱，清淡飲食，適度出汗"},
-            "芒種": {"wx": "火", "zang": "心", "advice": "忙中留白，補水，避免連續高壓無休"},
-            "夏至": {"wx": "火", "zang": "心", "advice": "心火易旺，晚間少螢幕，可苦瓜綠豆清熱"},
-            "小暑": {"wx": "火土", "zang": "心脾", "advice": "防中暑，補電解質，工作環境通風"},
-            "大暑": {"wx": "火", "zang": "心", "advice": "最熱時段減少戶外奔波，午休養神"},
-            "立秋": {"wx": "金", "zang": "肺", "advice": "潤肺防燥，少辛辣，早睡早起"},
-            "處暑": {"wx": "金", "zang": "肺", "advice": "餘熱未消，防秋燥咳嗽，多潤燥"},
-            "白露": {"wx": "金", "zang": "肺", "advice": "露重易寒，早晚添衣，護呼吸道"},
-            "秋分": {"wx": "金", "zang": "肺", "advice": "收斂神氣，適合複盤與整理，少過度發散"},
-            "寒露": {"wx": "金水", "zang": "肺腎", "advice": "防寒潤燥，可溫補，注意睡眠"},
-            "霜降": {"wx": "土金", "zang": "脾胃肺", "advice": "溫暖飲食，護胃，減少生冷"},
-            "立冬": {"wx": "水", "zang": "腎", "advice": "潛藏保暖，適合儲備學習，少透支體力"},
-            "小雪": {"wx": "水", "zang": "腎", "advice": "溫補腎氣，早睡，關節保暖"},
-            "大雪": {"wx": "水", "zang": "腎", "advice": "極寒養藏，減少無謂應酬，靜心規劃"},
-            "冬至": {"wx": "水", "zang": "腎", "advice": "一陽來復，宜養精蓄銳，可溫補但勿過燥"},
-            "小寒": {"wx": "水", "zang": "腎", "advice": "防寒保暖，關節護理，作息穩定"},
-            "大寒": {"wx": "水", "zang": "腎", "advice": "歲末收心，適合復盤年度，勿硬撐疲勞"},
-        },
-        # 建除 → 現代行動
-        "jianchuModern": {
-            "建": {"do": "啟動規劃、對齊目標、見貴人", "dont": "大興土木式重構、大額囤貨"},
-            "除": {"do": "清理債務／Bug／雜物、就醫檢查", "dont": "倉促上任、遠途出差"},
-            "滿": {"do": "慶祝里程碑、收款、社交", "dont": "過度承諾、身體過度負擔"},
-            "平": {"do": "例行維護、文件潤飾、環境整理", "dont": "強推高風險決策"},
-            "定": {"do": "拍板定案、簽合理約、安床安居", "dont": "反覆改口、興訟爭執"},
-            "執": {"do": "執行落地、追進度、鎖定範圍", "dont": "同時開太多線"},
-            "破": {"do": "拆舊重構、結束不良合作", "dont": "開張嫁娶、重大剪綵"},
-            "危": {"do": "風險評估、備援方案、安撫情緒", "dont": "冒險操作、登高涉險"},
-            "成": {"do": "交付上線、開市成交、團隊慶祝", "dont": "半途而廢"},
-            "收": {"do": "結案收款、備份歸檔、學習吸收", "dont": "散財無度"},
-            "開": {"do": "開新專案、面試、曝光", "dont": "殯葬類悲傷事"},
-            "閉": {"do": "封存、保密、休養生息", "dont": "強行開張擴張"},
-        },
-        # 刑冲合害 → 現代建議
-        "relationModern": {
-            "冲": "變動大，行程易改；重大決策可緩一日，改走彈性方案",
-            "合": "人緣與合作佳，適合請託、對齊、談條件",
-            "三合": "氣場相助，團隊推進順，可開協調會",
-            "三會": "一方之氣會聚，事情容易發動；身旺宜收斂，身弱得助",
-            "害": "暗耗與小人風險，合約細節與權限再查一次",
-            "刑": "內心急躁易執拗，先深呼吸再回覆訊息",
-            "自刑": "自我拉扯，減少內耗，寫下優先級",
-            "值": "本命感強，適合反思調整節奏",
-            "平": "無大冲合，按計畫穩步即可",
+            "version": "3.0.0",
         },
         "relationPair": {
             "子午": "水火不容，情緒起伏大，行程易突變；大事緩一天。",
@@ -469,7 +277,7 @@ def compute_bazi(solar_ymd: str, hour: int, minute: int = 0) -> dict:
         "time": ec.getTime(),
         "dayMaster": ec.getDayGan(),
         "dayZhi": ec.getDayZhi(),
-        "dayMasterWx": WX.get(ec.getDayGan(), ""),
+        "dayMasterWx": fortune.WX[ec.getDayGan()],
         "yearGan": ec.getYearGan(),
         "yearZhi": ec.getYearZhi(),
         "monthGan": ec.getMonthGan(),
@@ -483,6 +291,61 @@ def compute_bazi(solar_ymd: str, hour: int, minute: int = 0) -> dict:
     }
 
 
+def da_yun(cfg: dict) -> list[dict]:
+    """大運：每步十年，陽男陰女順行、陰男陽女逆行。"""
+    y, m, d = map(int, cfg["solar"].split("-"))
+    yun = Solar.fromYmdHms(y, m, d, cfg["hour"], 0, 0).getLunar().getEightChar().getYun(1 if cfg["gender"] == "male" else 0)
+    return [{"from": x.getStartYear(), "to": x.getEndYear(), "gz": x.getGanZhi()} for x in yun.getDaYun()[1:9]]
+
+
+# 生活用事 → (面向, 通書用語, 協紀用語)。兩套來源各自判斷，再比較是否一致。
+TOPICS = {
+    "祭拜祖先": ("", "祭祀", "祭祀"),
+    "祈福許願": ("", "祈福", "祈福"),
+    "結婚登記": ("", "嫁娶", "嫁娶"),
+    "提親訂婚": ("", "納采 訂盟", "納采 結婚姻"),
+    "聚餐會友": ("people", "會親友", "宴會"),
+    "出門遠行": ("health", "出行", "出行"),
+    "搬家入宅": ("total", "移徙 入宅", "搬移 入宅"),
+    "安床換床": ("health", "安床", "安床"),
+    "開張開市": ("wealth", "開市", "開市 開張"),
+    "簽約交易": ("wealth", "交易 立券", "立券交易 立券"),
+    "收款存錢": ("wealth", "納財", "納財"),
+    "大筆付款": ("wealth", "開倉 出貨財", "開倉"),
+    "裝修動土": ("total", "動土 修造", "修造"),
+    "大掃除": ("", "掃舍", "掃舍宇"),
+    "上任面試": ("career", "赴任", "上官 赴任"),
+    "入學拜師": ("career", "入學 習藝", "入學"),
+    "看診療養": ("health", "求醫 治病", "求醫療病"),
+    "剪髮修容": ("", "理髮", "剃頭 整容"),
+    "種花植栽": ("", "栽種", "栽種"),
+    "裁衣添裝": ("", "裁衣", "裁制"),
+    "接寵物回家": ("", "納畜", "納畜"),
+    "清理舊物": ("", "解除", "解除"),
+    "安葬修墳": ("", "安葬 修墳", "安葬"),
+}
+
+
+def verdict(words: str, yi: set, ji: set, all_bad: bool) -> int:
+    """1 宜、-1 忌、0 未提；同一來源內宜忌並見視為未定。"""
+    names = set(words.split())
+    good, bad = bool(names & yi), bool(names & ji) or all_bad
+    return 0 if good and bad and not all_bad else -1 if bad else 1 if good else 0
+
+
+def cross_check(tongshu: tuple[list, list], xieji: tuple[list, list]) -> dict:
+    """比對兩套宜忌：yy 同宜、jj 同忌、sp 說法相反、y1／j1 只有一書提到。"""
+    (ty, tj), (xy, xj) = [tuple(map(set, pair)) for pair in (tongshu, xieji)]
+    out: dict[str, list] = {"yy": [], "y1": [], "sp": [], "j1": [], "jj": []}
+    for name, (_, tw, xw) in TOPICS.items():
+        a = verdict(tw, ty, tj, "諸事不宜" in tj)
+        b = verdict(xw, xy, xj, "諸事不宜" in xj)
+        if a or b:
+            key = "sp" if a * b < 0 else "yy" if a + b == 2 else "jj" if a + b == -2 else "y1" if a + b > 0 else "j1"
+            out[key].append(name)
+    return out
+
+
 def build_personal_bazi() -> dict:
     """命主設定唯一來源：config/settings.json；四柱由 lunar_python 精算。"""
     profiles = []
@@ -492,8 +355,18 @@ def build_personal_bazi() -> dict:
         if got != cfg["expectedBazi"]:
             raise SystemExit(f"{cfg['id']} 四柱不符：{got} != {cfg['expectedBazi']}")
         prof.update({k: v for k, v in cfg.items() if k != "expectedBazi"})
+        prof["daYun"] = da_yun(cfg)
         profiles.append(prof)
     return {"profiles": profiles, "source": "lunar_python EightChar"}
+
+
+LEVEL_INDEX = {"从宜不从忌": 0, "从宜亦从忌": 1, "从忌不从宜": 2, "诸事皆忌": 3}
+
+
+def god_list(names: list, xieji: set) -> list:
+    """神煞名稱；兩套來源都有的排前面並加 *。"""
+    rows = [g for g in trad_list(names) if g != "無"]
+    return [g + "*" for g in rows if g in xieji] + [g for g in rows if g not in xieji]
 
 
 def day_fact(y: int, m: int, d: int) -> dict:
@@ -541,6 +414,14 @@ def day_fact(y: int, m: int, d: int) -> dict:
             "jieqi": to_trad(si["jieqi"]),
         }
 
+    x = cnlunar.Lunar(datetime(y, m, d, 12), godType="8char")
+    yi = [w for w in trad_list(l.getDayYi()) if w != "無"]
+    ji = [w for w in trad_list(l.getDayJi()) if w != "無"]
+    xieji = trad_list(sorted(x.goodThing)), trad_list(sorted(x.badThing))
+    xieji_gods = {to_trad(g) for g in x.goodGodName + x.badGodName}
+    jie = l.getPrevJieQi(True)  # 依日計，交節當日即算新節
+    hou = min(2, (date(y, m, d) - date(*map(int, jie.getSolar().toYmd().split("-")))).days // 5)
+
     return {
         "date": f"{y:04d}-{m:02d}-{d:02d}",
         "yearGZ": to_trad(l.getYearInGanZhiByLiChun()),
@@ -554,10 +435,10 @@ def day_fact(y: int, m: int, d: int) -> dict:
         "tianShenLuck": to_trad(l.getDayTianShenLuck()),
         "xiu": to_trad(l.getXiu()),
         "xiuLuck": to_trad(l.getXiuLuck()),
-        "yi": trad_list(l.getDayYi()[:10]),
-        "ji": trad_list(l.getDayJi()[:10]),
-        "jiShen": trad_list(l.getDayJiShen()[:8]),
-        "xiongSha": trad_list(l.getDayXiongSha()[:8]),
+        "yi": yi,
+        "ji": ji,
+        "jiShen": god_list(l.getDayJiShen(), xieji_gods),
+        "xiongSha": god_list(l.getDayXiongSha(), xieji_gods),
         "chong": to_trad(l.getDayChong()),
         "chongShengXiao": to_trad(l.getDayChongShengXiao()),
         "sha": to_trad(l.getDaySha()),
@@ -570,85 +451,61 @@ def day_fact(y: int, m: int, d: int) -> dict:
         "prevJieQi": to_trad(prev_name),
         "nextJieQi": to_trad(next_name),
         "siJueLi": si_out,
+        "hou": hou,
+        "xj": {"lv": LEVEL_INDEX[x.thingLevelName], **cross_check((yi, ji), xieji)},
     }
+
+
+def natal_relations(profile: dict, day_zhi: str) -> list[dict]:
+    """流日支與本命四柱的關係，影響大的排前面。"""
+    pillars = {"年": profile["yearZhi"], "月": profile["monthZhi"], "日": profile["dayZhi"], "時": profile["timeZhi"]}
+    rels = [
+        {**r, "detail": to_trad(r["detail"]), "pillar": name, "natalZhi": z}
+        for name, z in pillars.items() for r in zhi_relations(z, day_zhi)
+    ]
+    weight = lambda r: abs(FORTUNE["relations"].get(r["type"], 0)) * FORTUNE["pillars"][r["pillar"]]
+    return sorted(rels, key=lambda r: -weight(r))
+
+
+_scales: dict[str, fortune.Scale] = {}
+
+
+def factors(profile: dict, fact: dict) -> tuple[dict, list]:
+    rels = natal_relations(profile, fact["dayZhi"])
+    return fortune.day_factors(profile, fact, FORTUNE, rels), rels
+
+
+def scale_of(profile: dict) -> fortune.Scale:
+    """基準期固定用 refYears，日後延長 dataYears 不會改變既有分數。"""
+    if profile["id"] not in _scales:
+        y0, y1 = FORTUNE["refYears"]
+        span = (date(y1, 12, 31) - date(y0, 1, 1)).days + 1
+        days = (date(y0, 1, 1) + timedelta(days=i) for i in range(span))
+        _scales[profile["id"]] = fortune.Scale(
+            [factors(profile, cached_fact(d.year, d.month, d.day))[0] for d in days], FORTUNE)
+    return _scales[profile["id"]]
+
+
+@lru_cache(maxsize=None)
+def cached_fact(y: int, m: int, d: int) -> dict:
+    return day_fact(y, m, d)
 
 
 def personal_day_payload(profile: dict, fact: dict) -> dict:
+    rows, rels = factors(profile, fact)
+    scale = scale_of(profile)
     dm = profile["dayMaster"]
-    day_gan = fact["dayGan"]
-    day_zhi = fact["dayZhi"]
-    ss = to_trad(shi_shen(dm, day_gan))
-
-    # 與本命四柱地支關係
-    pillars = {
-        "年": profile["yearZhi"],
-        "月": profile["monthZhi"],
-        "日": profile["dayZhi"],
-        "時": profile["timeZhi"],
-    }
-    rels = []
-    for name, z in pillars.items():
-        for r in zhi_relations(z, day_zhi):
-            if r["type"] != "平":
-                rels.append({
-                    **r,
-                    "detail": to_trad(r["detail"]),
-                    "pillar": name,
-                    "natalZhi": z,
-                })
-    rels.sort(key=lambda r: -abs(r["score"]))  # 影響最大的關係排最前（卡片主標）
-    if not rels:
-        rels = [{"type": "平", "detail": "四柱與日支無明顯刑冲合害", "score": SCORING["relations"]["平"], "pillar": "-"}]
-
-    rel_score = sum(r["score"] for r in rels)
-    # 喜用
-    day_wx = WX.get(day_gan, "")
-    xi_hit = day_wx in profile.get("xiYong", [])
-    ji_hit = day_wx in profile.get("jiYong", [])
-
-    # 建除分
-    jx = fact["zhiXing"]
-    total = (
-        SCORING["base"] + rel_score + SCORING["jianchu"].get(jx, 0)
-        + (SCORING["xiYongHit"] if xi_hit else 0)
-        + (SCORING["jiYongHit"] if ji_hit else 0)
-        + SCORING["tianShen"]["吉" if fact.get("tianShenLuck") == "吉" else "凶"]
-        + SCORING["xiu"].get(fact.get("xiuLuck"), 0)
-        + (SCORING["siJueLi"] if fact.get("siJueLi") else 0)
-    )
-    total = max(15, min(96, int(total)))
-
-    # 結構化輸出（給語意層／未來 Batch LLM）
+    score = scale.score("total", rows["total"])
     return {
-        "profileId": profile["id"],
-        "date": fact["date"],
-        "dayMaster": dm,
-        "dayMasterWx": profile["dayMasterWx"],
-        "flowDay": fact["dayGZ"],
-        "shiShen": ss,
-        "xiYongHit": xi_hit,
-        "jiYongHit": ji_hit,
-        "dayWx": day_wx,
+        "score": score,
+        "level": fortune.level_of(score, FORTUNE),
+        "rank": scale.rank(rows["total"]),
+        "stable": scale.stable(rows["total"]),
+        "shiShen": fortune.ten_god(dm, fact["dayGan"]),
+        "zhiShen": fortune.ten_god(dm, fortune.HIDDEN[fact["dayZhi"]][0]),
         "relations": rels,
-        "relationScore": rel_score,
-        "zhiXing": jx,
-        "tianShen": fact["tianShen"],
-        "tianShenType": fact["tianShenType"],
-        "xiu": fact["xiu"],
-        "xiuLuck": fact["xiuLuck"],
-        "yi": fact["yi"][:6],
-        "ji": fact["ji"][:6],
-        "jiShen": fact["jiShen"][:5],
-        "xiongSha": fact["xiongSha"][:5],
-        "chongShengXiao": fact["chongShengXiao"],
-        "sha": fact["sha"],
-        "prevJieQi": fact["prevJieQi"],
-        "siJueLi": fact["siJueLi"],
-        "score": total,
-        "level": (
-            "大吉" if total >= 85 else "吉" if total >= 72 else "小吉" if total >= 58
-            else "平" if total >= 45 else "小凶" if total >= 32 else "慎"
-        ),
+        "why": fortune.top_rows(rows["total"], 6),
+        "aspects": {k: [scale.score(k, rows[k]), fortune.top_rows(rows[k], 3)] for k in rows if k != "total"},
     }
 
 
@@ -661,7 +518,7 @@ def build_daily_years(start_year: int, end_year: int, profiles: list) -> dict:
         d1 = date(y, 12, 31)
         cur = d0
         while cur <= d1:
-            fact = day_fact(cur.year, cur.month, cur.day)
+            fact = cached_fact(cur.year, cur.month, cur.day)
             personals = {p["id"]: personal_day_payload(p, fact) for p in profiles}
             days[fact["date"]] = {"fact": fact, "personals": personals}
             cur += timedelta(days=1)
@@ -673,155 +530,18 @@ def build_daily_years(start_year: int, end_year: int, profiles: list) -> dict:
     return sizes
 
 
-def write_personal_system_js(mapping: dict, bazi: dict):
-    """前端語意轉譯層（確定性模板，結構可直接餵 LLM Batch）。"""
-    # 僅打包映射與八字，每日 facts 按需 fetch 年檔
+def write_personal_system_js(mapping: dict, bazi: dict) -> None:
     payload = {
         "mapping": mapping,
         "bazi": bazi,
         "dailyFactsYears": list(range(SETTINGS["dataYears"][0], SETTINGS["dataYears"][1] + 1)),
+        "topics": {name: aspect for name, (aspect, _, _) in TOPICS.items()},
         "lottery": SETTINGS["lottery"],
-        "dailyFactsPath": "data/daily-facts-{year}.json",
     }
-    path = LIB / "personal-system.js"
-    with open(path, "w", encoding="utf-8") as f:
-        f.write("/* Auto-generated by scripts/build_personal_system.py */\n")
-        f.write("window.PERSONAL_SYSTEM = ")
-        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
-        f.write(";\n")
-        # 語意轉譯引擎
-        f.write(r'''
-(function(global){
-  "use strict";
-  const PS = global.PERSONAL_SYSTEM;
-  if(!PS) return;
-  const cache = {};
-
-  async function loadDay(dateStr){
-    const y = dateStr.slice(0,4);
-    if(!PS.dailyFactsYears.includes(Number(y))) return null;
-    if(!cache[y]){
-      const url = PS.dailyFactsPath.replace("{year}", y);
-      const res = await fetch(url);
-      if(!res.ok) throw new Error("load daily facts fail "+url);
-      cache[y] = await res.json();
-    }
-    return cache[y][dateStr] || null;
-  }
-
-  function pickScenarios(ss){
-    const alias = {伤官:"傷官",正财:"正財",偏财:"偏財",七杀:"七殺",劫财:"劫財",正印:"正印",偏印:"偏印",食神:"食神",比肩:"比肩",正官:"正官"};
-    const key = alias[ss] || ss;
-    return PS.mapping.tenGodsScenarios[key] || PS.mapping.tenGodsScenarios["比肩"];
-  }
-
-  function energyOf(name, typeLuck){
-    const db = PS.mapping.shenShaEnergy;
-    if(db[name]) return db[name];
-    if(typeLuck === "吉") return db["默认吉"];
-    if(typeLuck === "凶") return db["默认凶"];
-    return {energy:"平", modern:"按計畫執行即可", tone:"中"};
-  }
-
-  function tcmOf(jieqi){
-    return PS.mapping.solarTermTcm[jieqi] || null;
-  }
-
-  /** 語意轉譯層：結構化 JSON → 現代生活建議（離線模板，可替換成 Batch LLM） */
-  function interpret(profileId, dayPack){
-    if(!dayPack) return null;
-    const p = dayPack.personals[profileId];
-    const f = dayPack.fact;
-    if(!p) return null;
-    const sc = pickScenarios(p.shiShen);
-    const jc = PS.mapping.jianchuModern[p.zhiXing] || {do:"穩步執行", dont:"衝動決策"};
-    const relMain = (p.relations && p.relations[0]) || {type:"平"};
-    const relText = PS.mapping.relationModern[relMain.type] || PS.mapping.relationModern["平"];
-    const tsEnergy = energyOf(p.tianShen, p.tianShenType === "黄道" || p.tianShenType === "黃道" ? "吉" : (p.tianShenLuck==="吉"?"吉":"凶"));
-    const xiongE = (p.xiongSha||[]).slice(0,2).map(n=>energyOf(n,"凶"));
-    const tcm = tcmOf(f.prevJieQi);
-
-    const workTips = sc.work.slice(0,2);
-    const lifeTips = sc.life.slice(0,2);
-    const cautions = [].concat(sc.caution||[], jc.dont?[jc.dont]:[], xiongE.map(e=>e.modern));
-
-    const actions = [];
-    actions.push(`【十神·${p.shiShen}】${sc.pattern ? sc.pattern + " " : ""}今日適合：${workTips.join("、")}；生活面：${lifeTips.join("、")}`);
-    actions.push(`【建除·${p.zhiXing}】宜：${jc.do}；忌：${jc.dont}`);
-    actions.push(`【刑衝合害】${relMain.detail||relMain.type} → ${relText}`);
-    actions.push(`【黃道神煞·${p.tianShen}】${tsEnergy.modern}`);
-    if(tcm) actions.push(`【節氣養生·${f.prevJieQi}】五行偏${tcm.wx}（${tcm.zang}）：${tcm.advice}`);
-    if(p.siJueLi) actions.push(`【${p.siJueLi.label}】明日${p.siJueLi.jieqi}，今日勿開張嫁娶動土，宜靜守`);
-    if(p.xiYongHit) actions.push(`【喜用】流日${p.dayWx}合你喜用，可積極推進交付`);
-    if(p.jiYongHit) actions.push(`【忌神】流日${p.dayWx}觸忌，少硬推、多覆核`);
-
-    // 宜忌現代轉寫（抽前 3）
-    const yiModern = (p.yi||[]).slice(0,3).map(x=>`可安排：${x}`);
-    const jiModern = (p.ji||[]).slice(0,3).map(x=>`避開：${x}`);
-
-    // 面向 LLM Batch 的乾淨 JSON
-    const llmPayload = {
-      profileId,
-      date: p.date,
-      deterministic: p,
-      mappingsUsed: {
-        shiShen: p.shiShen,
-        scenarios: sc,
-        jianchu: jc,
-        relation: relMain,
-        tianShenEnergy: tsEnergy,
-        tcm
-      },
-      instruction: "請只根據 deterministic 與 mappingsUsed 生成 3-5 條具體今日行動，禁止改口干支與神煞名稱。"
-    };
-
-    return {
-      score: p.score,
-      level: p.level,
-      shiShen: p.shiShen,
-      zhiXing: p.zhiXing,
-      tianShen: p.tianShen,
-      tianShenType: p.tianShenType,
-      xiu: p.xiu,
-      xiuLuck: p.xiuLuck,
-      relations: p.relations,
-      yi: p.yi,
-      ji: p.ji,
-      jiShen: p.jiShen,
-      xiongSha: p.xiongSha,
-      actions: actions.slice(0, 7),
-      workTips,
-      lifeTips,
-      cautions: [...new Set(cautions)].slice(0, 5),
-      yiModern,
-      jiModern,
-      tcm,
-      llmPayload,
-      source: "lunar_python+mapping-db+semantic-templates"
-    };
-  }
-
-  function toDateKey(d){
-    const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"), day=String(d.getDate()).padStart(2,"0");
-    return `${y}-${m}-${day}`;
-  }
-
-  async function getPersonalFortune(profileId, dateObj){
-    const key = toDateKey(dateObj instanceof Date ? dateObj : new Date(dateObj));
-    const pack = await loadDay(key);
-    return interpret(profileId, pack);
-  }
-
-  global.PersonalFortuneEngine = {
-    loadDay,
-    interpret,
-    getPersonalFortune,
-    profiles: PS.bazi.profiles,
-    mapping: PS.mapping
-  };
-})(typeof window!=="undefined"?window:globalThis);
-''')
-    return path
+    text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    (LIB / "personal-system.js").write_text(
+        "/* Auto-generated by scripts/build_personal_system.py */\n"
+        f"window.PERSONAL_SYSTEM = {text};\n", encoding="utf-8")
 
 
 def main():

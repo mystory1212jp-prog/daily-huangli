@@ -61,6 +61,7 @@ function loadPage() {
   for (let y = settings.dataYears[0]; y <= settings.dataYears[1]; y++) {
     const facts = JSON.parse(read(`data/daily-facts-${y}.json`));
     const cards = {};
+    const seen = new Set();
     for (const [key, { fact }] of Object.entries(facts)) {
       const [yy, m, d] = key.split("-").map(Number);
       const date = new Date(yy, m - 1, d, 12);
@@ -75,18 +76,41 @@ function loadPage() {
       eq(key, "納音", a.nayin, fact.naYin);
       eq(key, "節氣", page.getJieQi(date).name, fact.prevJieQi);
       eq(key, "四絕四離", a.siJueLi?.jieqi, fact.siJueLi?.jieqi);
-      for (const p of (await page.computeDay(date)).personals) {
-        (cards[p.person.id] ||= {})[key] = p.lottery.tier;
-        eq(key, `${p.person.id} 分數`, p.score, facts[key].personals[p.person.id].score);
+      const day = await page.computeDay(date);
+      for (const p of day.personals) {
+        const id = p.person.id;
+        (cards[id] ||= {})[key] = p.lottery.tier;
+        eq(key, `${id} 分數`, p.score, facts[key].personals[id].score);
+        const side = p.aspects.find((x) => x.key === "side").score;
+        const want = { jackpot: side >= 80, buy: side >= 55 && side < 80, avoid: side < 55 }[p.lottery.tier];
+        eq(key, `${id} 偏財分 ${side} 與${p.lottery.tier}一致`, want, true);
       }
+      // 同一件事不可同時出現在宜與忌
+      const all = ["yy", "y1", "sp", "j1", "jj"].flatMap((k) => fact.xj[k]);
+      eq(key, "宜忌不重複", new Set(all).size, all.length);
+      const strings = [];
+      JSON.stringify([day.dailyAnalysis, ctx.Daily.yangsheng(fact), day.personals], (k, v) => {
+        if (typeof v === "string") strings.push(v);
+        return k === "person" || k === "huangji" ? undefined : v;
+      });
+      const text = strings.join("\n");
+      const bad = text.match(/undefined|NaN|null|\[object/);
+      eq(key, "畫面文字完整", bad && text.slice(Math.max(0, bad.index - 60), bad.index + 20), null);
+      seen.add(JSON.stringify(day.personals.map((p) => [p.summary, p.yi, p.ji])));
       count++;
     }
     const days = Object.keys(facts).length;
+    // 同一年內，兩人整段建議完全相同的日子應低於 2%
+    eq(y, "建議內容不重複", seen.size / days > 0.98 ? "是" : `${seen.size}／${days}`, "是");
     for (const row of await page.scanLotteryWindow(new Date(y, 0, 1, 12), days)) {
       const board = Object.fromEntries(row.days.map((x) => [x.key, x.tier]));
       for (const key of Object.keys(facts)) eq(key, `${row.id} 看板`, board[key] || "avoid", cards[row.id][key]);
     }
   }
+
+  // 超出資料年份時仍能開啟，只是不顯示分數
+  const far = await page.computeDay(new Date(settings.dataYears[1] + 1, 5, 1, 12));
+  eq("超出年份", "不給分數", far.personals.every((p) => p.score === null), true);
 
   // 頭獎日錨點：幫身天干＋三合財局；以及月破必須排除
   const tiers = async (key) => {

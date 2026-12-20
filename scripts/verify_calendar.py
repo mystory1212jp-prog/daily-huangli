@@ -53,7 +53,8 @@ def main() -> int:
         check(not stale, f"{cfg['id']} 設定已重建 {stale or ''}")
 
     sys.path.insert(0, str(ROOT / "scripts"))
-    from build_personal_system import S2T, day_fact, personal_day_payload
+    import fortune
+    from build_personal_system import S2T, day_fact, personal_day_payload, to_trad
     from stamp_sw import main as check_stamp
 
     y0, y1 = settings["dataYears"]
@@ -73,6 +74,11 @@ def main() -> int:
             want = {p["id"]: personal_day_payload(p, fact) for p in bazi["profiles"]}
             if days[fact["date"]] != {"fact": fact, "personals": want}:
                 errors.append(f"{fact['date']} 日課與目前規則不符，請重建")
+    # 十神另以 lunar_python 的表核對
+    from lunar_python.util import LunarUtil
+    wrong = [a + b for a in fortune.STEMS for b in fortune.STEMS
+             if to_trad(LunarUtil.SHI_SHEN[a + b]) != fortune.ten_god(a, b)]
+    check(not wrong, f"十神與 lunar_python 一致 {wrong or ''}")
     if y1 - date.today().year < 2:
         print(f"WARN 日課資料只到 {y1} 年，請調高 config/settings.json 的 dataYears 後重建")
 
@@ -90,14 +96,16 @@ def main() -> int:
             f06.get("siJueLi") and f06["siJueLi"].get("jieqi") in ("立秋",),
             f"facts 8/6 四絕日 si={f06.get('siJueLi')}",
         )
-        a = facts["2026-08-07"]["personals"]["p1985"]
-        b = facts["2026-08-07"]["personals"]["p1995"]
-        check(a["flowDay"] == f07["dayGZ"], "p1985 flowDay 對齊")
-        check(b["flowDay"] == f07["dayGZ"], "p1995 flowDay 對齊")
-        check(
-            a["score"] != b["score"] or a["shiShen"] != b["shiShen"],
-            f"兩人運勢有差異 {a['score']}/{b['score']} {a['shiShen']}/{b['shiShen']}",
-        )
+        check(f07["hou"] == 0 and facts["2026-08-12"]["fact"]["hou"] == 1, "立秋初候五日後入二候")
+        # 《素問・藏氣法時論》：脾病愈在庚辛、加於甲乙；腎病愈在甲乙、加於戊己
+        for pid, good, bad in (("p1985", "庚辛", "甲乙"), ("p1995", "甲乙", "戊己")):
+            avg = lambda stems: (lambda v: sum(v) / len(v))(
+                [x["personals"][pid]["aspects"]["health"][0] for x in facts.values() if x["fact"]["dayGan"] in stems])
+            check(avg(good) > 55 > 45 > avg(bad), f"{pid} 健康分：{good}日 {avg(good):.0f}、{bad}日 {avg(bad):.0f}")
+        # 兩套來源都收錄的要事，神煞必須互相印證
+        for god in ("月破", "天赦", "四相", "驛馬", "劫煞"):
+            names = [g for x in facts.values() for g in x["fact"]["jiShen"] + x["fact"]["xiongSha"] if g.rstrip("*") == god]
+            check(names and all(g.endswith("*") for g in names), f"神煞{god}兩套來源一致（{len(names)} 天）")
 
     # 當前節氣函式（與前端 HuangliEngine 相同邏輯）
     def current_jq(y: int, m: int, d: int) -> str:

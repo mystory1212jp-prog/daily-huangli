@@ -3,14 +3,16 @@
 
 PORT ?= 8765
 export HUANGLI_PORT := $(PORT)
+PYTHON := $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 
-.PHONY: help rebuild stamp test docker-build docker-up docker-down docker-logs docker-shell \
+.PHONY: help setup rebuild stamp test docker-build docker-up docker-down docker-logs docker-shell \
 	docker-rebuild-db docker-rebuild-personal docker-rebuild-all \
 	docker-test docker-ps status docker-stage
 
 help:
 	@echo "每日黃曆 Docker 指令"
 	@echo ""
+	@echo "  make setup                  第一次使用：建立 .venv 並安裝套件"
 	@echo "  make rebuild                改設定後重建全部資料（含 sw.js 版號）"
 	@echo "  make stamp                  只改 index.html／lib 時更新 sw.js 版號"
 	@echo "  make test                   全部檢驗"
@@ -30,17 +32,21 @@ help:
 	@echo "GitHub Pages 會自動部署靜態檔，無需 Docker 在線上執行。"
 
 # ---------- 日常維護（本機 Python + Node，不需 Docker）----------
+setup:
+	python3 -m venv .venv
+	.venv/bin/pip install -q -r requirements.txt
+
 rebuild:
-	python3 scripts/build_db.py
-	python3 scripts/build_personal_system.py
-	python3 scripts/embed_jieqi_yangsheng.py
-	python3 scripts/stamp_sw.py
+	$(PYTHON) scripts/build_db.py
+	$(PYTHON) scripts/build_personal_system.py
+	$(PYTHON) scripts/embed_jieqi_yangsheng.py
+	$(PYTHON) scripts/stamp_sw.py
 
 stamp:
-	python3 scripts/stamp_sw.py
+	$(PYTHON) scripts/stamp_sw.py
 
 test:
-	python3 scripts/verify_calendar.py
+	$(PYTHON) scripts/verify_calendar.py
 	node tests/verify_page.js
 
 docker-build:

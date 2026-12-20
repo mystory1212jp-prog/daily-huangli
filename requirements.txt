@@ -1,1 +1,2 @@
 lunar_python==1.4.8
+cnlunar==0.2.5

@@ -6,14 +6,16 @@
 
 | 想調整 | 位置 | 改完要跑 |
 |---|---|---|
-| 命主、喜用忌神、幸運色、評分權重、彩券門檻、資料年份 | `config/settings.json`（唯一來源） | `make rebuild` |
-| 十神／神煞／關係文案、簡繁對照 | `scripts/build_personal_system.py` | `make rebuild` |
+| 命主、喜用忌神、運勢權重與等級、彩券門檻、資料年份 | `config/settings.json`（唯一來源） | `make rebuild` |
+| 運勢計分規則（總分與各面向） | `scripts/fortune.py` | `make rebuild` |
+| 宜忌用事對照、地支關係文案、簡繁對照 | `scripts/build_personal_system.py` | `make rebuild` |
+| 十神、神煞、七十二候、五臟、每日行動文案 | `lib/daily.js` | `make stamp` |
 | 節氣養生 | `data/jieqi-yangsheng.json` | `make rebuild` |
-| 畫面、黃曆推算、彩券判斷流程 | `index.html` | `make stamp` |
+| 畫面、干支推算、彩券判斷流程 | `index.html` | `make stamp` |
 | 六壬、奇門排盤與求財計分 | `lib/shushu.js` | `make stamp` |
 | 日文介面 | `lib/i18n.js` | `make stamp` |
 
-最後一律跑 `make test`。
+最後一律跑 `make test`。第一次使用先跑 `make setup`（建立 `.venv`）。
 
 ## 規則
 
@@ -22,10 +24,14 @@
 - 看板與個人卡片都必須走 `computeDay()`，不要另寫一套。
 - 月柱與流日年柱以立春換年；畫面上方的年干支與生肖以農曆新年換年。兩者在一、二月不同是刻意的。
 - 節氣當日整天算新節氣，不看交節時刻。
-- `lunar_python` 鎖定版本；升級後要重建並檢視 `data/` 差異。
+- 宜忌與神煞有兩套獨立來源：`lunar_python`（通書）與 `cnlunar`（協紀辨方書）。兩者相同才標為實心／`*`，相反就照實標示，不要擇一掩蓋。
+- 運勢不得加入亂數；每個加減分都要有名稱，畫面才能說明來源。古書只給規則，分數大小是本站設定，文案要講清楚。
+- 50 分是本人平常的一天（以 `fortune.refYears` 為基準換算）。偏財分由頭獎日計算換算，不另外計分。
+- 健康與節氣養生只引述《素問》與孫真人攝養論，不寫療效；看診不挑日子。
+- `lunar_python`、`cnlunar` 鎖定版本；升級後要重建並檢視 `data/` 差異。
 - 頭獎日依《淵海子平》論財：日干不幫身、地支無財、月破、四絕四離一律不取，其餘依 `lottery.weights` 計分；`helpStems` 是各人的幫身天干。每人一年約 10 天。
 - 兩人都判為身弱，喜用只取印、比（先生火土、太太金水）。使用者已同意採用這套規則。
-- 超出 `dataYears` 的日期會退回頁面內的簡化評分；剩不到兩年時 `make test` 會提醒。
+- 超出 `dataYears` 的日期只顯示干支與頭獎日，不給分數；剩不到兩年時 `make test` 會提醒。
 - 六壬、奇門排盤在 `lib/shushu.js`，`tests/fixtures/shushu.json` 是獨立引擎的對照盤面（該引擎已與 app.bazi.hk 核對），改動後必須全數相符。皇極仍是簡化算法，沒有外部基準。
 - 頭獎日由八字決定；六壬、奇門只選當天時辰並標示「三式同吉」（兩者都達 `lottery.shushu.agreeMin`），不改變日期。
 - 倉庫是公開的，勿寫入姓名、信箱、主機位址等資料。

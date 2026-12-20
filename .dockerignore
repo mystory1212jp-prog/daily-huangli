@@ -15,3 +15,4 @@ DOCKER.md
 .vscode
 .idea
 node_modules
+.venv
